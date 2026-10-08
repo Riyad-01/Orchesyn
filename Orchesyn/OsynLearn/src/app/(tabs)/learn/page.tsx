@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { BookMarked, BookOpen, CalendarDays, GraduationCap } from 'lucide-react';
+import { BookMarked, BookOpen, CalendarDays, GraduationCap, Lightbulb } from 'lucide-react';
 import { Card } from '@/components/ui';
 import { useT } from '@/lib/i18n/use-t';
 import { useApp } from '@/lib/store/app';
@@ -55,6 +55,13 @@ export default function LearnPage() {
   }, []);
 
   const cards = [
+    {
+      href: '/better-know',
+      icon: Lightbulb,
+      title: 'You Better Know',
+      blurb: "Daniel's daily tips — mistakes, exam facts, interview know-how.",
+      status: 'tip of the day',
+    },
     {
       href: '/toefl',
       icon: GraduationCap,
