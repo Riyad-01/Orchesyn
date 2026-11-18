@@ -14,6 +14,7 @@ structural moats they cannot copy without rebuilding their companies.**
 | ELSA Speak | ~$99.99/yr Premium | 2 lessons/day + 3 AI total | iOS/Android only | Pronunciation-first, A2–B2 band; IELTS behind top tier |
 | Praktika | $9.99/mo (3-mo min) | 3 avatars, limited | iOS/Android only | Rigid paths; min 3-month commitment; generic content |
 | Loora | $14.99–19.99/mo | one free lesson | iOS/Android only | Open chat only; no exam structure; premium price |
+| **Stimuler** ⚠️ PRIMARY | ~$9.99/mo, regional pricing (₹400–600 India) | free daily practice | Android/iOS-first | See COMPETITOR-STIMULER.md — closest rival: same loop, IELTS-first, 20M learners. We win ONLY on BD depth + teacher channel + trust |
 
 Common structural weaknesses — ALL of them:
 1. **Payment wall:** priced in USD via app stores → needs an international card. Bangladesh runs on bKash/Nagad. Most of our audience *cannot pay them even if they want to*.
@@ -21,6 +22,8 @@ Common structural weaknesses — ALL of them:
 3. **Generic learner model:** none has Bangla-interference content, Bangla UI, or IELTS-first design.
 4. **AI-only:** no teacher workflow, no coaching-centre channel — yet BD IELTS prep *runs* on coaching centres.
 5. **Always-online:** no offline mode; BD data costs and coverage punish that.
+
+> **⚠️ Primary-competitor note:** Stimuler (stimuler.tech) matches our product shape at 20M-learner scale with proprietary accent ASR, published efficacy studies and regional pricing. Full analysis + required actions (incl. renaming our coach "Sarah" — name collision with THEIR coach): `COMPETITOR-STIMULER.md`.
 
 ## 2. Our five moats (already built — now deepen them)
 
