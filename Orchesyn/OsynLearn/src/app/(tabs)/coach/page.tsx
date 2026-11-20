@@ -37,7 +37,7 @@ interface ActiveChat {
 }
 
 /**
- * Chat with Sarah.
+ * Chat with Mira.
  * Two flavours share one engine:
  *   theme    -> open conversation; the coach asks an opener then follow-ups
  *   scenario -> a scripted role-play where each coach beat expects a user turn
@@ -45,7 +45,7 @@ interface ActiveChat {
  * its own mini feedback strip without breaking the conversational flow.
  */
 const COACHES = {
-  sarah: { id: 'sarah', name: 'Sarah', gender: 'female' as const, avatar: null, blurb: 'Warm, patient, British English' },
+  mira: { id: 'mira', name: 'Mira', gender: 'female' as const, avatar: '/brand/mira-256.png', blurb: 'Warm, patient, British English' },
   daniel: { id: 'daniel', name: 'Daniel', gender: 'male' as const, avatar: '/brand/daniel-256.png', blurb: 'Sharp, encouraging, interview-ready' },
 } as const;
 type CoachId = keyof typeof COACHES;
@@ -56,14 +56,19 @@ export default function CoachPage() {
   const [tab, setTab] = useState<Mode>('theme');
   const [chat, setChat] = useState<ActiveChat | null>(null);
   const [muted, setMuted] = useState(false);
-  const [coachId, setCoachId] = useState<CoachId>('sarah');
+  const [coachId, setCoachId] = useState<CoachId>('mira');
   const coach = COACHES[coachId];
 
   /* restore the chosen coach (client-only to avoid hydration mismatch) */
   useEffect(() => {
     try {
       const saved = localStorage.getItem(COACH_LS_KEY);
-      if (saved === 'daniel' || saved === 'sarah') setCoachId(saved);
+      if (saved === 'daniel' || saved === 'mira') setCoachId(saved);
+      else if (saved === 'sarah') {
+        // legacy value from before the coach was renamed to Mira
+        setCoachId('mira');
+        localStorage.setItem(COACH_LS_KEY, 'mira');
+      }
     } catch { /* private mode */ }
   }, []);
   const chooseCoach = (id: CoachId) => {
@@ -463,7 +468,7 @@ const GENERIC_FOLLOWUPS = [
   'Why do you think that is?',
 ];
 
-/** Decide what Sarah says next, respecting scenario scripts. */
+/** Decide what Mira says next, respecting scenario scripts. */
 function nextCoachLine(chat: ActiveChat, report: FeedbackReport): string {
   if (chat.mode === 'scenario' && chat.scenario) {
     const next = chat.scenario.beats[chat.beatIndex + 1] ?? chat.scenario.beats[chat.beatIndex];

@@ -15,7 +15,7 @@ export interface AiPersona {
   emoji: string;
   /** Optional character portrait (public path). Shown instead of the emoji where available. */
   avatar?: string;
-  /** Preferred TTS voice for this persona's replies. Defaults to female (Sarah). */
+  /** Preferred TTS voice for this persona's replies. Defaults to female (Mira). */
   voiceGender?: 'female' | 'male';
   tagline: string;
   color: string;

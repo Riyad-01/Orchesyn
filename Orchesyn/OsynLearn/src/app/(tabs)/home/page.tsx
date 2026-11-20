@@ -38,7 +38,7 @@ const START_CARDS: Record<
   { icon: any; tint: string; glow: string; title: string; blurb: string; cta: string; ctaTint: string }
 > = {
   '/impromptu': { icon: Mic, tint: 'gradient-brand text-white', glow: 'bg-brand/20', title: '60-second magic', blurb: 'A random topic, one minute, instant feedback.', cta: 'start', ctaTint: 'text-brand' },
-  '/coach': { icon: MessageCircle, tint: 'bg-accent/15 text-accent', glow: 'bg-accent/20', title: 'Chat with Sarah', blurb: '20+ themes and real scenarios, with live tips.', cta: 'open', ctaTint: 'text-accent' },
+  '/coach': { icon: MessageCircle, tint: 'bg-accent/15 text-accent', glow: 'bg-accent/20', title: 'Chat with Mira', blurb: '20+ themes and real scenarios, with live tips.', cta: 'open', ctaTint: 'text-accent' },
   '/ielts': { icon: BookOpen, tint: 'bg-warn/15 text-warn', glow: 'bg-warn/20', title: 'IELTS mock', blurb: 'Full Part 1-3 simulation with a band estimate.', cta: 'prepare', ctaTint: 'text-warn' },
   '/ai': { icon: Bot, tint: 'bg-brand/15 text-brand', glow: 'bg-brand/20', title: 'AI Tutor', blurb: '8 expert modes — grammar, vocab, IELTS, role-play.', cta: 'ask anything', ctaTint: 'text-brand' },
   '/lab': { icon: FlaskConical, tint: 'bg-accent/15 text-accent', glow: 'bg-accent/20', title: 'Fluency Lab', blurb: 'The 4/3/2 protocol — fluency gains you can see.', cta: 'run a lab', ctaTint: 'text-accent' },

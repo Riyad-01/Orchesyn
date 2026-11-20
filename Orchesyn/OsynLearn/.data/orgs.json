@@ -63,6 +63,16 @@
       "userId": "learner-demo-974",
       "role": "learner",
       "orgId": "org_z1dgl6"
+    },
+    {
+      "userId": "learner-demo-468",
+      "role": "learner",
+      "orgId": "org_z1dgl6"
+    },
+    {
+      "userId": "learner-demo-550",
+      "role": "learner",
+      "orgId": "org_z1dgl6"
     }
   ],
   "invites": [
@@ -121,10 +131,40 @@
       "role": "learner",
       "by": "teacher-demo",
       "at": "2026-10-02T08:27:59.514Z"
+    },
+    {
+      "code": "join-iasfw6",
+      "orgId": "org_z1dgl6",
+      "role": "learner",
+      "by": "teacher-demo",
+      "at": "2026-11-18T07:04:51.174Z"
+    },
+    {
+      "code": "join-k56rjn",
+      "orgId": "org_z1dgl6",
+      "role": "learner",
+      "by": "teacher-demo",
+      "at": "2026-11-20T08:15:11.891Z"
     }
   ],
   "assignments": [],
   "submissions": [
+    {
+      "id": "sub_pq603p",
+      "orgId": "org_z1dgl6",
+      "learnerId": "learner-demo-550",
+      "lessonId": "W3",
+      "text": "The chart shows car ownership rising in every country between 1990 and 2010, with Portugal growing fastest from the lowest base.",
+      "at": "2026-11-20T08:15:12.444Z"
+    },
+    {
+      "id": "sub_p70o0l",
+      "orgId": "org_z1dgl6",
+      "learnerId": "learner-demo-468",
+      "lessonId": "W3",
+      "text": "The chart shows car ownership rising in every country between 1990 and 2010, with Portugal growing fastest from the lowest base.",
+      "at": "2026-11-18T07:04:51.725Z"
+    },
     {
       "id": "sub_unhbms",
       "orgId": "org_z1dgl6",
@@ -191,6 +231,24 @@
     }
   ],
   "overrides": [
+    {
+      "id": "ov_fe559t",
+      "submissionId": "sub_s4eb6p",
+      "orgId": "org_z1dgl6",
+      "teacherId": "teacher-demo",
+      "note": "Strong overview. Now add specific figures for each year.",
+      "previousFeedback": "AI feedback (provisional)",
+      "at": "2026-11-20T08:15:14.141Z"
+    },
+    {
+      "id": "ov_e170x7",
+      "submissionId": "sub_s4eb6p",
+      "orgId": "org_z1dgl6",
+      "teacherId": "teacher-demo",
+      "note": "Strong overview. Now add specific figures for each year.",
+      "previousFeedback": "AI feedback (provisional)",
+      "at": "2026-11-18T07:04:53.391Z"
+    },
     {
       "id": "ov_vz1f8s",
       "submissionId": "sub_s4eb6p",

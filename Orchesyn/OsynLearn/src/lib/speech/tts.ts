@@ -71,7 +71,7 @@ export function pickCoachVoice(voices: SpeechSynthesisVoice[], gender: VoiceGend
   const score = (v: SpeechSynthesisVoice) => {
     let s = 0;
     const name = `${v.name} ${v.voiceURI}`.toLowerCase();
-    if (/^en-gb/i.test(v.lang)) s += 3; // Sarah and Daniel are both British-English
+    if (/^en-gb/i.test(v.lang)) s += 3; // Mira and Daniel are both British-English
     if (/^en-us/i.test(v.lang)) s += 2;
     if (wanted.test(name)) s += 5;
     if (unwanted.test(name)) s -= 5; // never cross-cast when a match exists

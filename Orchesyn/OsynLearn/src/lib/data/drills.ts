@@ -210,7 +210,7 @@ export function buildRoadmap(opts: {
       items.push({ kind: 'impromptu', id: 'random', label: 'One 60-second impromptu speech' });
     }
     if (opts.minutesPerDay >= 15) {
-      items.push({ kind: 'coach', id: 'random', label: 'A short conversation with Sarah' });
+      items.push({ kind: 'coach', id: 'random', label: 'A short conversation with Mira' });
     }
     if (opts.minutesPerDay >= 25 && i % 7 === 0) {
       items.push({ kind: 'ielts', id: `mock-${((i / 7 - 1) % 6) + 1}`, label: 'Full IELTS speaking mock' });

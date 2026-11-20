@@ -72,7 +72,7 @@ export function CommandPalette() {
     const nav: Command[] = [
       { id: 'home', label: 'Today', hint: 'Dashboard', group: 'Navigate', icon: HomeIcon, run: go('/home') },
       { id: 'speak', label: 'Speak · 60s impromptu', hint: 'Start speaking', group: 'Navigate', icon: Mic, run: go('/impromptu') },
-      { id: 'coach', label: 'Coach Sarah', hint: 'Voice conversation', group: 'Navigate', icon: MessageCircle, run: go('/coach') },
+      { id: 'coach', label: 'Coach Mira', hint: 'Voice conversation', group: 'Navigate', icon: MessageCircle, run: go('/coach') },
       { id: 'ai', label: 'AI Tutor', hint: 'Powerful AI chat', group: 'Navigate', icon: Bot, run: go('/ai') },
       { id: 'lab', label: 'Fluency Lab', hint: '4/3/2 protocol', group: 'Navigate', icon: FlaskConical, run: go('/lab') },
       { id: 'ielts', label: 'IELTS', hint: 'Mocks & practice', group: 'Navigate', icon: BookOpen, run: go('/ielts') },

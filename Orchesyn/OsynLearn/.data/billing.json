@@ -15,7 +15,11 @@
       "evt_co_yhra5921_succeeded",
       "evt_co_yhra5921_cancelled",
       "evt_co_hdvsueit_succeeded",
-      "evt_co_hdvsueit_cancelled"
+      "evt_co_hdvsueit_cancelled",
+      "evt_co_76l90ytx_succeeded",
+      "evt_co_76l90ytx_cancelled",
+      "evt_co_9zj1wlhg_succeeded",
+      "evt_co_9zj1wlhg_cancelled"
     ],
     "subscriptions": {
       "learn-1": {
@@ -43,7 +47,7 @@
         "userId": "guest",
         "offer": "prep",
         "status": "cancelled",
-        "periodEnd": "2026-11-01",
+        "periodEnd": "2026-12-20",
         "history": [
           {
             "eventId": "evt_co_hqgbt82x_succeeded",
@@ -122,13 +126,55 @@
             "type": "subscription.cancelled",
             "at": "2026-10-02T08:27:56.160Z",
             "currency": "USD"
+          },
+          {
+            "eventId": "evt_co_76l90ytx_succeeded",
+            "type": "checkout.succeeded",
+            "at": "2026-11-18T07:04:47.073Z",
+            "currency": "USD"
+          },
+          {
+            "eventId": "evt_co_76l90ytx_cancelled",
+            "type": "subscription.cancelled",
+            "at": "2026-11-18T07:04:47.905Z",
+            "currency": "USD"
+          },
+          {
+            "eventId": "evt_co_9zj1wlhg_succeeded",
+            "type": "checkout.succeeded",
+            "at": "2026-11-20T08:15:07.561Z",
+            "currency": "USD"
+          },
+          {
+            "eventId": "evt_co_9zj1wlhg_cancelled",
+            "type": "subscription.cancelled",
+            "at": "2026-11-20T08:15:08.393Z",
+            "currency": "USD"
           }
         ],
-        "lastChargeId": "co_hdvsueit"
+        "lastChargeId": "co_9zj1wlhg"
       }
     }
   },
   "checkouts": [
+    {
+      "id": "co_9zj1wlhg",
+      "userId": "guest",
+      "offer": "prep",
+      "currency": "USD",
+      "amountLabel": "$9.00 USD",
+      "status": "cancelled",
+      "createdAt": "2026-11-20T08:15:06.815Z"
+    },
+    {
+      "id": "co_76l90ytx",
+      "userId": "guest",
+      "offer": "prep",
+      "currency": "USD",
+      "amountLabel": "$9.00 USD",
+      "status": "cancelled",
+      "createdAt": "2026-11-18T07:04:46.343Z"
+    },
     {
       "id": "co_hdvsueit",
       "userId": "guest",

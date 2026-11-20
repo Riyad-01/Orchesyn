@@ -52,7 +52,7 @@
       "description": "Start a 60-second impromptu speech"
     },
     {
-      "name": "Talk to Sarah",
+      "name": "Talk to Mira",
       "short_name": "Coach",
       "url": "/coach",
       "description": "Start a conversation with the AI coach"
