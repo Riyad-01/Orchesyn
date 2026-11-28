@@ -2,6 +2,9 @@
 
 import { track } from '@/lib/analytics';
 import { migrateOnBoot } from '@/lib/store/migrations';
+import { startVitalsCapture } from '@/lib/obs/vitals';
+import { startErrorCapture } from '@/lib/obs/errors';
+import { shadowAppend } from '@/lib/ledger/store';
 import {
   createContext,
   useCallback,
@@ -139,6 +142,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   /* ---------------- schema migrations (U2) — run before anything reads state */
   useEffect(() => {
     migrateOnBoot();
+    startVitalsCapture(); // U6: on-device web-vitals ring buffer
+    startErrorCapture();  // U6: deduped JS error groups
   }, []);
 
   /* ---------------- theme ---------------- */
@@ -270,6 +275,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
           Math.round(((session.finishedAt ? Date.parse(session.finishedAt) : Date.now()) - Date.parse(session.startedAt)) / 60000) || 1,
         ),
       });
+      // U3 shadow write: the attempt becomes an immutable ledger event too
+      shadowAppend('session.completed', session.id, {
+        minutes: Math.max(1, Math.round(((session.finishedAt ? Date.parse(session.finishedAt) : Date.now()) - Date.parse(session.startedAt)) / 60000) || 1),
+        band: report.band,
+        struggles: report.focusAreas ?? [],
+      }, session.finishedAt ?? new Date().toISOString());
       try {
         await Promise.all([repo.saveReport(report), repo.saveSession(session)]);
       } catch (e) {
@@ -318,6 +329,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const saveCoachSession = useCallback(
     async (session: CoachSession) => {
+      shadowAppend('coach.completed', session.id, { minutes: Math.max(1, Math.round((session.totals?.spokenSec ?? 60) / 60)) }); // U3 shadow write
       await repo.saveCoachSession(session);
       setCoachSessions((prev) => [session, ...prev.filter((s) => s.id !== session.id)]);
     },

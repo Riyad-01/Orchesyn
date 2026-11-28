@@ -6,6 +6,7 @@ import { ShieldAlert, Search } from 'lucide-react';
 import { Button, Card, SectionTitle } from '@/components/ui';
 import { readEvents, summarise } from '@/lib/analytics';
 import { usageTotals } from '@/lib/ai/managedClient';
+import { buildScoreboard } from '@/lib/obs/scoreboard';
 
 /**
  * Platform administration (sandbox): billing visibility, org overview,
@@ -18,6 +19,32 @@ interface Overview {
   checkouts: { id: string; userId: string; status: string }[];
   memberCounts: { orgId: string; name: string; members: number }[];
   ledger: { kind?: string; clientId?: string; latencyMs?: number; costUsd?: number; error?: string }[];
+}
+
+function ScoreboardPanel() {
+  const [board, setBoard] = useState<import('@/lib/obs/scoreboard').Scoreboard | null>(null);
+  useEffect(() => {
+    try { setBoard(buildScoreboard(window.localStorage)); } catch { /* ssr */ }
+  }, []);
+  if (!board) return <p className="mt-2 text-xs text-muted">Collecting…</p>;
+  const yn = (v: boolean | null) => (v === null ? '— no data yet' : v ? 'PASS ✓' : 'FAIL ✗');
+  const ms = (v: number | null) => (v === null ? '—' : `${Math.round(v)} ms`);
+  return (
+    <div className="mt-2 grid gap-2 text-xs text-muted md:grid-cols-2">
+      <div>
+        <p className="font-bold text-ink">Experience (p75, {board.vitals.samples} samples)</p>
+        <p>LCP {ms(board.vitals.lcpP75)} · INP {ms(board.vitals.inpP75)} · CLS {board.vitals.clsP75 ?? '—'} · healthy: {yn(board.vitals.healthy)}</p>
+        <p className="mt-2 font-bold text-ink">Stability</p>
+        <p>{board.errors.total} errors in {board.errors.groups} groups</p>
+      </div>
+      <div>
+        <p className="font-bold text-ink">Gate G-B — week-1 retention (this device)</p>
+        <p>{yn(board.gates.gB_w1Retention)} · {board.retention.activeDays} active days · {board.retention.activeMinutes} min</p>
+        <p className="mt-2 font-bold text-ink">Gate G-A — AI cost share (≤35% of ARPU)</p>
+        <p>{yn(board.gates.gA_aiCostShare)} · {board.ai.callsThisMonth} calls · ${board.ai.costUsdThisMonth.toFixed(4)} this month{board.ai.costShareOfArpuPct !== null ? ` · ${board.ai.costShareOfArpuPct}% of ARPU` : ''}</p>
+      </div>
+    </div>
+  );
 }
 
 function AnalyticsPanel() {
@@ -132,6 +159,11 @@ export default function AdminPage() {
           <Card className="p-5">
             <SectionTitle title="Pilot analytics (this device)" hint="on-device counts only — nothing is transmitted" />
             <AnalyticsPanel />
+          </Card>
+
+          <Card className="p-5">
+            <SectionTitle title="Weekly scoreboard — gates" hint="U6, SYSTEM-DESIGN.md: vitals + errors + retention + AI cost, on-device" />
+            <ScoreboardPanel />
           </Card>
 
           <Card className="p-5">

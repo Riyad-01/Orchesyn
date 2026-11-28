@@ -85,7 +85,7 @@ export function cacheStats(storage: KV): { entries: number; totalHits: number } 
 
 /* ------------------------- monthly allowance meter ------------------------ */
 
-export interface UsageLike { at?: string | number; costUsd?: number; cached?: boolean }
+export interface UsageLike { at?: string | number; costUsd?: number | null; cached?: boolean }
 
 export function monthKey(d = new Date()): string {
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;

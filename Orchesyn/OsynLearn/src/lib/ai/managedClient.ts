@@ -11,6 +11,7 @@
 import type { AssessmentMeta, ValidatedAssessment } from './managed';
 import { cachedAssessment, storeAssessment } from './assessment-cache';
 import type { KV } from '@/lib/store/migrations';
+import { shadowAppend } from '@/lib/ledger/store';
 
 const kv = (): KV | null => {
   try { return typeof window !== 'undefined' ? window.localStorage : null; } catch { return null; }
@@ -98,6 +99,8 @@ export function recordUsage(meta: AssessmentMeta & { cached?: boolean; at?: stri
     const list = JSON.parse(window.localStorage.getItem(USAGE_KEY) ?? '[]') as AssessmentMeta[];
     const entry = { ...meta, at: meta.at ?? new Date().toISOString() }; // U4 meter needs timestamps
     window.localStorage.setItem(USAGE_KEY, JSON.stringify([entry, ...list].slice(0, 200)));
+    // U3: the same fact, as an immutable ledger event
+    shadowAppend('ai.usage', `${entry.at}-${Math.random().toString(36).slice(2, 8)}`, { costUsd: entry.costUsd ?? 0, cached: entry.cached === true }, entry.at);
   } catch {
     /* fine */
   }
