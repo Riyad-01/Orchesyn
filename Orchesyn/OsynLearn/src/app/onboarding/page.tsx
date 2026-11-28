@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m as motion } from '@/lib/motion';
 import { ArrowLeft, ArrowRight, Sparkles } from 'lucide-react';
 import { Logo } from '@/components/layout/logo';
 import { useApp } from '@/lib/store/app';

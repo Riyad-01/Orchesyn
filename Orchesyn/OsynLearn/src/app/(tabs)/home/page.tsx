@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
+import { m as motion } from '@/lib/motion';
 import {
   ArrowRight,
   BookOpen,

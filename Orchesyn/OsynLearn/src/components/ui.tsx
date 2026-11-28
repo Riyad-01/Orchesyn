@@ -11,7 +11,7 @@ import {
   type ButtonHTMLAttributes,
   type ReactNode,
 } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m as motion } from '@/lib/motion';
 import { X } from 'lucide-react';
 import { cn, scoreTone, TONE_VAR } from '@/lib/utils';
 

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Inter, Manrope } from 'next/font/google';
 import './globals.css';
 import { AppProvider } from '@/lib/store/app';
+import { MotionProvider } from '@/lib/motion';
 import { Shell } from '@/components/layout/shell';
 const body = Inter({ subsets: ['latin'], variable: '--font-body', display: 'swap' });
 const display = Manrope({ subsets: ['latin'], variable: '--font-display', display: 'swap' });
@@ -59,7 +60,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className={`${body.variable} ${display.variable} font-sans antialiased`}>
         <AppProvider>
-          <Shell>{children}</Shell>
+          <MotionProvider>
+            <Shell>{children}</Shell>
+          </MotionProvider>
         </AppProvider>
       </body>
     </html>

@@ -13,7 +13,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m as motion } from '@/lib/motion';
 import { ArrowRight, FlaskConical, Keyboard, Mic, Pause, Play, Share2, Square, Trophy } from 'lucide-react';
 import { useApp } from '@/lib/store/app';
 import { useRecorder, formatClock } from '@/hooks/use-recorder';

@@ -3,7 +3,7 @@
 import { track } from '@/lib/analytics';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m as motion } from '@/lib/motion';
 import { ArrowRight, BookOpen, Mic, Square, Timer } from 'lucide-react';
 import { getMock, descriptorForBand } from '@/lib/data/ielts';
 import type { IeltsQuestion, IeltsMockResult, FeedbackReport, SpeakingMode } from '@/types';
