@@ -4,7 +4,8 @@ import { track } from '@/lib/analytics';
 import { useEffect, useMemo, useState } from 'react';
 import { Badge, Button, Card, Chip, SectionTitle, Spinner } from '@/components/ui';
 import { useApp } from '@/lib/store/app';
-import { OFFERS, formatMoney, type Currency, type Entitlements } from '@/lib/billing/plans';
+import { formatMoney, type Currency, type Entitlements } from '@/lib/billing/plans';
+import { effectiveOffers, refreshRuntimeConfig } from '@/lib/config/client';
 
 /**
  * Offers & billing. Entitlements are SERVER-computed: the checkout screen is
@@ -21,6 +22,7 @@ interface SandboxClaims {
 export default function PricingPage() {
   const { profile, isGuest } = useApp();
   const [currency, setCurrency] = useState<Currency>('USD');
+  const [offers, setOffers] = useState(() => effectiveOffers());
   const [claims, setClaims] = useState<SandboxClaims | null>(null);
   const [sandbox, setSandbox] = useState<boolean | null>(null);
   const [ents, setEnts] = useState<Entitlements | null>(null);
@@ -30,6 +32,13 @@ export default function PricingPage() {
   const [gatewayError, setGatewayError] = useState<string | null>(null);
   const [paymentFlag, setPaymentFlag] = useState<string | null>(null);
   const profileName = profile?.name ?? '';
+
+  /* U7: revalidate config-as-data, then re-render with the config in effect */
+  useEffect(() => {
+    let alive = true;
+    refreshRuntimeConfig().then(() => { if (alive) setOffers(effectiveOffers()); });
+    return () => { alive = false; };
+  }, []);
 
   /* honest outcome banner after returning from the SSLCommerz gateway */
   useEffect(() => {
@@ -165,7 +174,7 @@ export default function PricingPage() {
       )}
 
       <div className="grid gap-3 md:grid-cols-3">
-        {OFFERS.map((o) => {
+        {offers.map((o) => {
           const current = ents?.offer === o.id && ents.status === 'active';
           return (
             <Card key={o.id} className={`flex flex-col p-5 ${current ? 'border-brand/60 shadow-glow' : ''}`}>

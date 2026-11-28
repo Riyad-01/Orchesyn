@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "updatedAt": "2026-09-05",
+  "measuredAssessmentUsd": 0.00058,
+  "rateUsdToBdt": 127,
+  "flags": {},
+  "offers": {
+    "free": { "usd": 0, "bdt": 0, "aiBudgetUsd": 0.002 },
+    "prep": { "usd": 9, "bdt": 1150, "aiBudgetUsd": 1.8 },
+    "teacher": { "usd": 29, "bdt": 3700, "aiBudgetUsd": 3.5 }
+  }
+}

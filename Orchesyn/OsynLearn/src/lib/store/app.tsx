@@ -4,6 +4,7 @@ import { track } from '@/lib/analytics';
 import { migrateOnBoot } from '@/lib/store/migrations';
 import { startVitalsCapture } from '@/lib/obs/vitals';
 import { startErrorCapture } from '@/lib/obs/errors';
+import { refreshRuntimeConfig } from '@/lib/config/client';
 import { shadowAppend } from '@/lib/ledger/store';
 import {
   createContext,
@@ -144,6 +145,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     migrateOnBoot();
     startVitalsCapture(); // U6: on-device web-vitals ring buffer
     startErrorCapture();  // U6: deduped JS error groups
+    void refreshRuntimeConfig(); // U7: revalidate config-as-data in the background
   }, []);
 
   /* ---------------- theme ---------------- */

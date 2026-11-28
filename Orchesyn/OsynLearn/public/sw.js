@@ -7,7 +7,7 @@
  * Audio recording never touches the worker — speech stays on the main thread.
  */
 
-const CACHE = 'osynlearn-v9';
+const CACHE = 'osynlearn-v10';
 const STATIC = 'osynlearn-static-v8';
 /* every app route is precached so the whole product works offline after first visit */
 const PRECACHE = [
@@ -98,6 +98,25 @@ self.addEventListener('fetch', (event) => {
             .then((hit) => hit || caches.match(url.pathname, { ignoreSearch: true }))
             .then((hit) => hit || caches.match('/')),
         ),
+    );
+    return;
+  }
+
+  // config-as-data (U7): stale-while-revalidate — answer from cache instantly,
+  // refresh in the background so the next read sees the new config
+  if (url.pathname.startsWith('/config/')) {
+    event.respondWith(
+      caches.open(CACHE).then((cache) =>
+        cache.match(event.request).then((hit) => {
+          const refresh = fetch(event.request)
+            .then((res) => {
+              if (res.ok) cache.put(event.request, res.clone());
+              return res;
+            })
+            .catch(() => hit);
+          return hit || refresh;
+        }),
+      ),
     );
     return;
   }

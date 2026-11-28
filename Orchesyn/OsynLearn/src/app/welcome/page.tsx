@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { OFFERS, formatMoney } from '@/lib/billing/plans';
+import { formatMoney } from '@/lib/billing/plans';
+import { serverOffers } from '@/lib/config/server';
 
 export const metadata: Metadata = {
   title: 'OsynLearn — honest speaking practice for IELTS and everyday English',
@@ -14,7 +15,8 @@ export const metadata: Metadata = {
  *  - every capability sentence maps to a shipped feature
  *  - pricing is imported from the same OFFERS data the app bills against
  */
-export default function WelcomePage() {
+export default async function WelcomePage() {
+  const offers = await serverOffers();
   return (
     <main className="mx-auto max-w-4xl px-5 py-10">
       <header>
@@ -66,7 +68,7 @@ export default function WelcomePage() {
           Managed AI assessments are a measured-cost budget, not a promise of infinity. On-device practice is unlimited on every plan.
         </p>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
-          {OFFERS.map((o) => (
+          {offers.map((o) => (
             <div key={o.id} className="rounded-2xl border border-line bg-surface p-5">
               <p className="text-sm font-extrabold text-ink">{o.name}</p>
               <p className="mt-1 text-2xl font-extrabold text-ink">

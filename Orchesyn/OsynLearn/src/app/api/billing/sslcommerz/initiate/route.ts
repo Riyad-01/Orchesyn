@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { offerById } from '@/lib/billing/plans';
+import { serverOfferById } from '@/lib/config/server';
 import { sslczConfig, buildSessionParams, createGatewaySession } from '@/lib/billing/sslcommerz';
 import { storeRead, storeWrite } from '@/lib/server/jsonstore';
 import type { CheckoutSession } from '@/lib/billing/checkout-types';
@@ -24,7 +24,7 @@ export async function POST(req: Request) {
   } catch {
     return NextResponse.json({ ok: false, reason: 'bad-json' }, { status: 400 });
   }
-  const offer = offerById(String(body.offer ?? ''));
+  const offer = await serverOfferById(String(body.offer ?? ''));
   const userId = typeof body.userId === 'string' && body.userId.trim() ? body.userId.trim() : null;
   if (!offer || !userId) return NextResponse.json({ ok: false, reason: 'invalid-checkout' }, { status: 400 });
   if (offer.id === 'free') return NextResponse.json({ ok: false, reason: 'free-needs-no-checkout' }, { status: 400 });
