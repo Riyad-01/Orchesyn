@@ -29,7 +29,7 @@ discipline, AI unit-economics, and observability** — fixed below in order of l
 
 ## 2. The seven upgrades (each slim, each gated, each verifiable)
 
-### U1 — Performance budget as a failing test  *(ship: NOW — implemented with this doc)*
+### U1 — Performance budget as a failing test  *(✅ SHIPPED e6bde29 — 59 routes ratcheted, heaviest 221 kB gz)*
 First-load JS and asset weight become a **ratchet**: `scripts/bundle-budget.mjs`
 reads the production build, gzips every route's JS, and FAILS verify.sh if any
 route exceeds its recorded budget. Budgets only ever go down by hand, never up
@@ -38,7 +38,7 @@ caught by CI, not by a learner in Sylhet on 3G.
 - Serves: M2 (offline/low-end moat), G-B retention.
 - Budget file: `scripts/bundle-budget.json` (route → gzip kB ceiling).
 
-### U2 — Versioned client schema + migration registry  *(ship: before pilot)*
+### U2 — Versioned client schema + migration registry  *(✅ SHIPPED 59a45ca — osyn:schema=1, sarah→mira is migration 1)*
 Today localStorage keys evolve ad-hoc (the sarah→mira rename needed a hand-written
 migration). Formalise: one `osyn:schema` integer + a migrations array
 (`lib/store/migrations.ts`), each migration pure, tested, run-once on boot.
@@ -46,7 +46,7 @@ Every future rename/restructure is a 5-line entry instead of scattered special
 cases. This is the same discipline databases use, applied to the device.
 - Serves: future-proofing every feature; zero data loss on upgrades — ever.
 
-### U3 — Append-only practice ledger (event-sourced learner data)  *(ship: pilot week 1–2)*
+### U3 — Append-only practice ledger (event-sourced learner data)  *(✅ SHIPPED e800663 — shadow mode behind osyn:flag:ledger; folds in lib/ledger/folds.ts)*
 Store every completed practice/assessment as an immutable event in IndexedDB
 (`{type, at, payload, key}`), derive everything else (streaks, band history,
 weekly digest) by folding the log. LocalStorage keeps only small prefs.
@@ -57,7 +57,7 @@ Why it's the advanced choice that is ALSO slim:
 - the teacher digest (Masterplan-2 Move 1) is a fold over the same log — no new storage;
 - storage cost ~1 KB/event; a heavy year of practice is still < 2 MB.
 
-### U4 — AI cost-control layer  *(ship: pilot week 1 — it IS gate G-A)*
+### U4 — AI cost-control layer  *(✅ SHIPPED 59a45ca — content-hash cache + monthly meter; cached hits are free)*
 G-A requires AI cost ≤ 35% of revenue; that must be an engineering artifact, not a hope:
 - **content-hash response cache** (IndexedDB): identical drill prompt + same answer
   text → cached assessment, zero tokens;
@@ -67,19 +67,19 @@ G-A requires AI cost ≤ 35% of revenue; that must be an engineering artifact, n
 - **degrade gracefully**: allowance exhausted → local heuristic scoring
   (lib/scoring already exists) with an honest "AI quota used" label — never a paywall mid-session.
 
-### U5 — Contract tests on the storage boundary  *(ship: with first Supabase creds)*
+### U5 — Contract tests on the storage boundary  *(⏳ BLOCKED on Supabase credentials)*
 One test suite that runs against BOTH the jsonstore stand-in and (when creds exist)
 a real Supabase project: same operations, same assertions. The day J4 unblocks,
 the swap is proven by tests, not bravado. ~150 lines, zero new deps.
 
-### U6 — Observability-lite  *(ship: pilot week 1)*
+### U6 — Observability-lite  *(✅ SHIPPED e800663 — vitals/errors rings + /admin scoreboard vs gates G-A/G-B)*
 No vendor SDK. One `navigator.sendBeacon` endpoint collecting: web-vitals
 (LCP/INP/CLS), JS errors (deduped, ring buffer), and the funnel events
 analytics already tracks. Lands in jsonstore (→ Supabase later), rendered as a
 one-page weekly scoreboard — the EXACT numbers gates G-A/G-B ask for.
 Privacy: no PII, no third party, aligns with the honesty moat (M5).
 
-### U7 — Config-as-data  *(ship: before soft launch)*
+### U7 — Config-as-data  *(✅ SHIPPED 4a37f27 — public/config/runtime.json; proven price experiment $9→$7→$9 with zero rebuild)*
 Pricing, feature flags, AI allowances move to one versioned JSON
 (`public/config/runtime.json`, SWR-cached by the SW): a price experiment or a
 feature toggle becomes a file edit + deploy of one static asset, not a code release.
@@ -87,6 +87,11 @@ plans.ts stays the typed schema + fallback. (Also how regional-pricing
 experiments vs Stimuler get cheap.)
 
 ---
+
+### Slimming record (companion to U1)
+- Supabase SDK → dynamic import (59a45ca): −62.7 kB gz on every route.
+- framer-motion → LazyMotion/m + async domMax (aca22b6): −27.4 kB gz on heaviest route.
+- Heaviest route now 221 kB gz (was 316.2 at U1 baseline — −30%).
 
 ## 3. Delivery architecture (unchanged, stated as doctrine)
 
