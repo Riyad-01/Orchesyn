@@ -1,0 +1,127 @@
+# SYSTEM DESIGN — Ultra-Slim, Ultra-Optimised, Future-Proof
+### OsynLearn · companion to MASTERPLAN.md (strategy) and MASTERPLAN-2.md (growth)
+
+> **The thesis:** "advanced" is not more technology — it is fewer moving parts held to
+> stricter contracts. Slim IS the advanced architecture for a BD-first PWA on cheap
+> Android over mobile data. Every upgrade below must pass three filters:
+> (1) does it serve a masterplan gate? (2) does it remove or constrain a moving part?
+> (3) can it be verified by a script? Anything that fails a filter is listed in §6.
+
+---
+
+## 1. Scorecard — what the system already does right (verified in code)
+
+| Capability | Where | Status |
+|---|---|---|
+| Offline write queue, idempotent, never drops silently | `lib/sync` (SyncQueue) | ✅ built + tested |
+| Repository pattern over storage | `lib/store/repository.ts` | ✅ built |
+| DB adapter ready for Supabase (RLS, learner-owned creds) | `lib/db/supabase.ts`, `schema.sql` | ✅ built, awaiting creds (J4) |
+| SW: precache shell + stale-while-revalidate statics | `public/sw.js` (v9) | ✅ built |
+| Entitlements only via verified events, idempotent | `lib/billing/webhook.ts` + SSLCommerz validator | ✅ built + attacked in tests |
+| Provider-agnostic AI (OpenAI-compatible adapter) | `lib/ai` | ✅ built |
+| 9 runtime deps, zero heavy state library | package.json | ✅ keep it that way |
+| Verification as a single command (tsc+unit+journeys) | `scripts/verify.sh` | ✅ built |
+
+The architecture is NOT the bottleneck. The gaps are **enforcement, client data
+discipline, AI unit-economics, and observability** — fixed below in order of leverage.
+
+---
+
+## 2. The seven upgrades (each slim, each gated, each verifiable)
+
+### U1 — Performance budget as a failing test  *(ship: NOW — implemented with this doc)*
+First-load JS and asset weight become a **ratchet**: `scripts/bundle-budget.mjs`
+reads the production build, gzips every route's JS, and FAILS verify.sh if any
+route exceeds its recorded budget. Budgets only ever go down by hand, never up
+silently. This is the cheapest "advanced" practice that exists: regressions are
+caught by CI, not by a learner in Sylhet on 3G.
+- Serves: M2 (offline/low-end moat), G-B retention.
+- Budget file: `scripts/bundle-budget.json` (route → gzip kB ceiling).
+
+### U2 — Versioned client schema + migration registry  *(ship: before pilot)*
+Today localStorage keys evolve ad-hoc (the sarah→mira rename needed a hand-written
+migration). Formalise: one `osyn:schema` integer + a migrations array
+(`lib/store/migrations.ts`), each migration pure, tested, run-once on boot.
+Every future rename/restructure is a 5-line entry instead of scattered special
+cases. This is the same discipline databases use, applied to the device.
+- Serves: future-proofing every feature; zero data loss on upgrades — ever.
+
+### U3 — Append-only practice ledger (event-sourced learner data)  *(ship: pilot week 1–2)*
+Store every completed practice/assessment as an immutable event in IndexedDB
+(`{type, at, payload, key}`), derive everything else (streaks, band history,
+weekly digest) by folding the log. LocalStorage keeps only small prefs.
+Why it's the advanced choice that is ALSO slim:
+- sync = ship events through the existing SyncQueue to Supabase (append-only
+  tables are the easiest possible RLS schema — the adapter is already there);
+- multi-device later = replay, no merge conflicts by construction;
+- the teacher digest (Masterplan-2 Move 1) is a fold over the same log — no new storage;
+- storage cost ~1 KB/event; a heavy year of practice is still < 2 MB.
+
+### U4 — AI cost-control layer  *(ship: pilot week 1 — it IS gate G-A)*
+G-A requires AI cost ≤ 35% of revenue; that must be an engineering artifact, not a hope:
+- **content-hash response cache** (IndexedDB): identical drill prompt + same answer
+  text → cached assessment, zero tokens;
+- **token meter per learner per month** in the ledger (U3 event type `ai.usage`);
+  the managed-AI allowance in plans.ts becomes enforced arithmetic, and the
+  scoreboard reads real numbers;
+- **degrade gracefully**: allowance exhausted → local heuristic scoring
+  (lib/scoring already exists) with an honest "AI quota used" label — never a paywall mid-session.
+
+### U5 — Contract tests on the storage boundary  *(ship: with first Supabase creds)*
+One test suite that runs against BOTH the jsonstore stand-in and (when creds exist)
+a real Supabase project: same operations, same assertions. The day J4 unblocks,
+the swap is proven by tests, not bravado. ~150 lines, zero new deps.
+
+### U6 — Observability-lite  *(ship: pilot week 1)*
+No vendor SDK. One `navigator.sendBeacon` endpoint collecting: web-vitals
+(LCP/INP/CLS), JS errors (deduped, ring buffer), and the funnel events
+analytics already tracks. Lands in jsonstore (→ Supabase later), rendered as a
+one-page weekly scoreboard — the EXACT numbers gates G-A/G-B ask for.
+Privacy: no PII, no third party, aligns with the honesty moat (M5).
+
+### U7 — Config-as-data  *(ship: before soft launch)*
+Pricing, feature flags, AI allowances move to one versioned JSON
+(`public/config/runtime.json`, SWR-cached by the SW): a price experiment or a
+feature toggle becomes a file edit + deploy of one static asset, not a code release.
+plans.ts stays the typed schema + fallback. (Also how regional-pricing
+experiments vs Stimuler get cheap.)
+
+---
+
+## 3. Delivery architecture (unchanged, stated as doctrine)
+
+- **One Next.js app, two build targets**: full (Node host — APIs, payments) and
+  static export (surge/CDN — the PWA). Payments need the Node target; the static
+  target must always build (enforced: shared types live in lib/, never under app/api — learned 2026-09).
+- **PWA → TWA** is the only "native" story (Masterplan Phase 3). No React Native, ever.
+- **Device is the primary database; the cloud is a backup and a classroom window.**
+  That ordering is the architecture. It is why the app works in a village with
+  patchy data, and it is the moat Stimuler's cloud-first design cannot follow cheaply.
+
+## 4. Sequencing (mapped to masterplan gates)
+
+| When | Ship |
+|---|---|
+| Now | U1 (done with this commit) |
+| Pilot week 1–2 | U4, U6, U2 |
+| Pilot week 2–4 | U3 (behind a flag, migrate on boot) |
+| At Supabase creds (J4) | U5, then U3 sync-on |
+| Before soft launch (G-B) | U7 |
+
+## 5. Numbers (ratchet baselines — updated by scripts, never by hand upward)
+
+See `scripts/bundle-budget.json` for current route budgets (generated from the
+real build the day this doc landed). Workspace/system weight disciplines live in
+WORKFLOW.md ("budget hygiene").
+
+## 6. Anti-architecture (rejected on purpose — revisit only with data)
+
+- ❌ Microservices / separate backend repo — one person, one app, one deploy.
+- ❌ GraphQL, tRPC, Redux/Zustand, heavy UI kits — 9 deps is a feature.
+- ❌ Server-side rendering of learner data — the device owns it; SSR adds hosts and leaks nothing useful.
+- ❌ Kubernetes/Docker orchestration of anything.
+- ❌ Our own ASR/phoneme engine (masterplan anti-goal; Stimuler's arms race, not ours).
+- ❌ Realtime collaboration infra — teacher digest is async by design.
+- ❌ A second language/runtime on the critical path.
+
+*Owner: Riyad · Enforcement: scripts/verify.sh (U1 included) · Change control: edits here require a matching masterplan edit if a gate moves.*
