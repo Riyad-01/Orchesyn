@@ -4,15 +4,8 @@ import { storeRead, storeWrite } from '@/lib/server/jsonstore';
 
 export const dynamic = 'force-dynamic';
 
-export interface CheckoutSession {
-  id: string;
-  userId: string;
-  offer: string;
-  currency: Currency;
-  amountLabel: string;
-  status: 'pending' | 'succeeded' | 'failed' | 'refunded' | 'cancelled';
-  createdAt: string;
-}
+export type { CheckoutSession } from '@/lib/billing/checkout-types';
+import type { CheckoutSession } from '@/lib/billing/checkout-types';
 
 interface BillingFile {
   store: import('@/lib/billing/webhook').BillingStore;

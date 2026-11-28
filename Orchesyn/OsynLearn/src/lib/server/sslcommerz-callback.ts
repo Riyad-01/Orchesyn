@@ -10,7 +10,7 @@ import { applyEvent, type BillingEvent, type BillingStore } from '@/lib/billing/
 import { offerById } from '@/lib/billing/plans';
 import { sslczConfig, fetchValidation, decideValidation } from '@/lib/billing/sslcommerz';
 import { storeRead, storeWrite } from '@/lib/server/jsonstore';
-import type { CheckoutSession } from '@/app/api/billing/checkout/route';
+import type { CheckoutSession } from '@/lib/billing/checkout-types';
 
 interface BillingFile {
   store: BillingStore;

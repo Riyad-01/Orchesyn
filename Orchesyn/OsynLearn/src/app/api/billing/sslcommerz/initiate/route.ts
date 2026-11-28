@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { offerById } from '@/lib/billing/plans';
 import { sslczConfig, buildSessionParams, createGatewaySession } from '@/lib/billing/sslcommerz';
 import { storeRead, storeWrite } from '@/lib/server/jsonstore';
-import type { CheckoutSession } from '@/app/api/billing/checkout/route';
+import type { CheckoutSession } from '@/lib/billing/checkout-types';
 import type { BillingStore } from '@/lib/billing/webhook';
 
 export const dynamic = 'force-dynamic';
