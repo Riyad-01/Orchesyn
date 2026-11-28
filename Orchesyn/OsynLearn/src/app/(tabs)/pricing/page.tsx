@@ -27,6 +27,17 @@ export default function PricingPage() {
   const [history, setHistory] = useState<{ eventId: string; type: string; at: string }[]>([]);
   const [checkoutId, setCheckoutId] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [gatewayError, setGatewayError] = useState<string | null>(null);
+  const [paymentFlag, setPaymentFlag] = useState<string | null>(null);
+  const profileName = profile?.name ?? '';
+
+  /* honest outcome banner after returning from the SSLCommerz gateway */
+  useEffect(() => {
+    try {
+      const flag = new URLSearchParams(window.location.search).get('payment');
+      if (flag === 'success' || flag === 'failed' || flag === 'cancelled') setPaymentFlag(flag);
+    } catch { /* ssr/export */ }
+  }, []);
 
   const userId = profile?.userId ?? 'guest';
 
@@ -66,6 +77,21 @@ export default function PricingPage() {
   const checkout = async (offerId: string) => {
     if (!claims) return;
     setBusy(`co-${offerId}`);
+    if (currency === 'BDT') {
+      // Real SSLCommerz hosted checkout (bKash/Nagad/Rocket/cards, in taka).
+      // Sandbox store until live credentials exist; entitlements change only
+      // after the server validates the payment with the validator API.
+      const r = await fetch('/api/billing/sslcommerz/initiate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: claims.userId, offer: offerId, name: profileName }),
+      });
+      const j = await r.json();
+      setBusy(null);
+      if (j.ok && j.url) window.location.assign(j.url as string);
+      else setGatewayError(typeof j.reason === 'string' ? j.reason : 'gateway unavailable');
+      return;
+    }
     const r = await fetch('/api/billing/checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -116,6 +142,28 @@ export default function PricingPage() {
         <Chip active={currency === 'BDT'} onClick={() => setCurrency('BDT')}>BDT ৳ (Bangladesh)</Chip>
       </div>
 
+      {paymentFlag === 'success' && (
+        <Card className="border-brand/50 p-4 text-xs leading-relaxed text-muted">
+          Payment verified server-side with the gateway validator. Your plan below reflects the billing service — if it hasn’t updated yet, refresh in a moment.
+        </Card>
+      )}
+      {paymentFlag === 'cancelled' && (
+        <Card className="p-4 text-xs leading-relaxed text-muted">Checkout cancelled at the gateway. Nothing was charged.</Card>
+      )}
+      {paymentFlag === 'failed' && (
+        <Card className="border-warn/40 p-4 text-xs leading-relaxed text-muted">The gateway did not confirm this payment, so your plan was not changed. No money moves without validator confirmation.</Card>
+      )}
+      {gatewayError && (
+        <Card className="border-warn/40 p-4 text-xs leading-relaxed text-muted">Payment gateway error: {gatewayError}</Card>
+      )}
+
+      {currency === 'BDT' && (
+        <Card className="p-4 text-xs leading-relaxed text-muted">
+          BDT checkout opens the SSLCommerz gateway — bKash, Nagad, Rocket, cards and internet banking, in taka.
+          Currently running against the <span className="font-bold text-ink">sandbox</span> gateway (no real money) until live store credentials are configured.
+        </Card>
+      )}
+
       <div className="grid gap-3 md:grid-cols-3">
         {OFFERS.map((o) => {
           const current = ents?.offer === o.id && ents.status === 'active';
@@ -138,7 +186,7 @@ export default function PricingPage() {
               {o.id !== 'free' && (
                 <Button className="mt-4" variant={o.id === 'prep' ? 'primary' : 'secondary'} onClick={() => void checkout(o.id)} disabled={busy !== null}>
                   {busy === `co-${o.id}` ? <Spinner className="h-4 w-4" /> : null}
-                  Checkout · sandbox
+                  {currency === 'BDT' ? 'Pay with bKash / Nagad · sandbox' : 'Checkout · sandbox'}
                 </Button>
               )}
             </Card>
