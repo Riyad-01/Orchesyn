@@ -11,7 +11,7 @@ import type {
   Session,
   StreakInfo,
 } from '@/types';
-import { isSupabaseConfigured, supabase, TABLES } from '@/lib/db/supabase';
+import { isSupabaseConfigured, supabaseReady, TABLES } from '@/lib/db/supabase';
 import { localDateKey } from '@/lib/utils';
 
 /**
@@ -178,14 +178,15 @@ export class LocalRepository implements Repository {
 export class SupabaseRepository implements Repository {
   readonly mode = 'supabase' as const;
 
-  private get db() {
-    const client = supabase();
+  /** Lazily awaits the dynamically-imported SDK (SYSTEM-DESIGN.md slimming). */
+  private async conn() {
+    const client = await supabaseReady();
     if (!client) throw new Error('Supabase is not configured');
     return client;
   }
 
   async getProfile(userId: string) {
-    const { data } = await this.db
+    const { data } = await (await this.conn())
       .from(TABLES.profiles)
       .select('*')
       .eq('id', userId)
@@ -194,12 +195,12 @@ export class SupabaseRepository implements Repository {
   }
 
   async saveProfile(profile: Profile) {
-    await this.db.from(TABLES.profiles).upsert(unmapProfile(profile), { onConflict: 'id' });
+    await (await this.conn()).from(TABLES.profiles).upsert(unmapProfile(profile), { onConflict: 'id' });
     return profile;
   }
 
   async listSessions(userId: string, limit = 100) {
-    const { data } = await this.db
+    const { data } = await (await this.conn())
       .from(TABLES.sessions)
       .select('*')
       .eq('user_id', userId)
@@ -209,7 +210,7 @@ export class SupabaseRepository implements Repository {
   }
 
   async saveSession(session: Session) {
-    await this.db.from(TABLES.sessions).upsert(
+    await (await this.conn()).from(TABLES.sessions).upsert(
       {
         id: session.id,
         user_id: session.userId,
@@ -235,12 +236,12 @@ export class SupabaseRepository implements Repository {
   }
 
   async getReport(id: string) {
-    const { data } = await this.db.from(TABLES.reports).select('payload').eq('id', id).maybeSingle();
+    const { data } = await (await this.conn()).from(TABLES.reports).select('payload').eq('id', id).maybeSingle();
     return (data?.payload as FeedbackReport) ?? null;
   }
 
   async saveReport(report: FeedbackReport) {
-    await this.db.from(TABLES.reports).upsert(
+    await (await this.conn()).from(TABLES.reports).upsert(
       {
         id: report.id,
         user_id: report.sessionId.startsWith('guest') ? null : currentUserId(),
@@ -257,7 +258,7 @@ export class SupabaseRepository implements Repository {
   }
 
   async listCoachSessions(userId: string) {
-    const { data } = await this.db
+    const { data } = await (await this.conn())
       .from(TABLES.coachSessions)
       .select('*')
       .eq('user_id', userId)
@@ -266,7 +267,7 @@ export class SupabaseRepository implements Repository {
   }
 
   async saveCoachSession(session: CoachSession) {
-    await this.db.from(TABLES.coachSessions).upsert(
+    await (await this.conn()).from(TABLES.coachSessions).upsert(
       {
         id: session.id,
         user_id: session.userId,
@@ -284,7 +285,7 @@ export class SupabaseRepository implements Repository {
   }
 
   async listMockResults(userId: string) {
-    const { data } = await this.db
+    const { data } = await (await this.conn())
       .from(TABLES.mockResults)
       .select('*')
       .eq('user_id', userId)
@@ -293,7 +294,7 @@ export class SupabaseRepository implements Repository {
   }
 
   async saveMockResult(result: IeltsMockResult) {
-    await this.db.from(TABLES.mockResults).upsert(
+    await (await this.conn()).from(TABLES.mockResults).upsert(
       {
         id: result.id,
         user_id: result.userId,
@@ -310,7 +311,7 @@ export class SupabaseRepository implements Repository {
   }
 
   async listNotifications(userId: string) {
-    const { data } = await this.db
+    const { data } = await (await this.conn())
       .from(TABLES.notifications)
       .select('*')
       .eq('user_id', userId)
@@ -320,18 +321,18 @@ export class SupabaseRepository implements Repository {
   }
 
   async markNotificationRead(userId: string, id: string) {
-    await this.db.from(TABLES.notifications).update({ read: true }).eq('id', id).eq('user_id', userId);
+    await (await this.conn()).from(TABLES.notifications).update({ read: true }).eq('id', id).eq('user_id', userId);
   }
 
   async clearHistory(userId: string) {
-    const { data } = await this.db.from(TABLES.sessions).select('report_id').eq('user_id', userId);
+    const { data } = await (await this.conn()).from(TABLES.sessions).select('report_id').eq('user_id', userId);
     const reportIds = (data ?? []).map((r: any) => r.report_id).filter(Boolean);
     await Promise.all([
-      this.db.from(TABLES.sessions).delete().eq('user_id', userId),
-      this.db.from(TABLES.coachSessions).delete().eq('user_id', userId),
-      this.db.from(TABLES.mockResults).delete().eq('user_id', userId),
-      this.db.from(TABLES.notifications).delete().eq('user_id', userId),
-      reportIds.length ? this.db.from(TABLES.reports).delete().in('id', reportIds) : Promise.resolve(),
+      (await this.conn()).from(TABLES.sessions).delete().eq('user_id', userId),
+      (await this.conn()).from(TABLES.coachSessions).delete().eq('user_id', userId),
+      (await this.conn()).from(TABLES.mockResults).delete().eq('user_id', userId),
+      (await this.conn()).from(TABLES.notifications).delete().eq('user_id', userId),
+      reportIds.length ? (await this.conn()).from(TABLES.reports).delete().in('id', reportIds) : Promise.resolve(),
     ]);
   }
 }

@@ -1,7 +1,12 @@
-import { createBrowserClient } from '@supabase/ssr';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
+/**
+ * U-slim (SYSTEM-DESIGN.md §2): the Supabase SDK (~180 kB raw) is loaded with
+ * a dynamic import, and ONLY when a configuration actually exists. Local-only
+ * learners — i.e. everyone until J4 unblocks — never download it at all.
+ */
 let client: SupabaseClient | null = null;
+let sdkLoading: Promise<SupabaseClient | null> | null = null;
 let runtime: { url: string; anonKey: string } | null = null;
 
 /**
@@ -26,6 +31,7 @@ export function getRuntimeSupabase(): { url: string; anonKey: string } | null {
 export function setRuntimeSupabase(cfg: { url: string; anonKey: string } | null): void {
   runtime = cfg;
   client = null; // force reconnect with the new config
+  sdkLoading = null;
   try {
     if (cfg) window.localStorage.setItem(LS_SUPABASE, JSON.stringify(cfg));
     else window.localStorage.removeItem(LS_SUPABASE);
@@ -47,14 +53,25 @@ export function isSupabaseConfigured(): boolean {
  */
 export function supabase(): SupabaseClient | null {
   if (!isSupabaseConfigured()) return null;
-  if (!client) {
-    const rt = getRuntimeSupabase();
-    client = createBrowserClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL ?? rt!.url,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? rt!.anonKey,
-    );
-  }
+  if (!client) void supabaseReady(); // kick the lazy load; this call still returns null
   return client;
+}
+
+/** Awaitable variant: resolves with the client once the lazily-loaded SDK is up. */
+export async function supabaseReady(): Promise<SupabaseClient | null> {
+  if (!isSupabaseConfigured()) return null;
+  if (client) return client;
+  if (!sdkLoading) {
+    sdkLoading = import('@supabase/ssr').then(({ createBrowserClient }) => {
+      const rt = getRuntimeSupabase();
+      client = createBrowserClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL ?? rt!.url,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? rt!.anonKey,
+      );
+      return client;
+    }).catch(() => { sdkLoading = null; return null; });
+  }
+  return sdkLoading;
 }
 
 export const TABLES = {

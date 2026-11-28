@@ -1,6 +1,7 @@
 'use client';
 
 import { track } from '@/lib/analytics';
+import { migrateOnBoot } from '@/lib/store/migrations';
 import {
   createContext,
   useCallback,
@@ -30,7 +31,7 @@ import {
   setCurrentUserId,
   type Repository,
 } from './repository';
-import { supabase } from '@/lib/db/supabase';
+import { supabaseReady } from '@/lib/db/supabase';
 import { localDateKey, uid } from '@/lib/utils';
 import { SyncQueue } from '@/lib/sync/queue';
 
@@ -135,6 +136,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<'dark' | 'light'>('dark');
   const [toasts, setToasts] = useState<Toast[]>([]);
 
+  /* ---------------- schema migrations (U2) — run before anything reads state */
+  useEffect(() => {
+    migrateOnBoot();
+  }, []);
+
   /* ---------------- theme ---------------- */
   useEffect(() => {
     const stored = typeof window !== 'undefined' ? window.localStorage.getItem('stim:theme') : null;
@@ -193,14 +199,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let cancelled = false;
-    const client = supabase();
-    if (!client) {
-      void load(GUEST_ID);
-      return () => {
-        cancelled = true;
-      };
-    }
     void (async () => {
+      const client = await supabaseReady(); // lazy SDK: null = local-only mode
+      if (!client) {
+        if (!cancelled) void load(GUEST_ID);
+        return;
+      }
       const { data } = await client.auth.getSession();
       const user = data.session?.user;
       if (cancelled) return;
@@ -329,7 +333,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const signInWithGoogle = useCallback(async () => {
-    const client = supabase();
+    const client = await supabaseReady();
     if (!client) {
       toast({ tone: 'warn', title: 'Sign-in is not configured', body: 'Add your Supabase keys in .env.local to enable accounts. Everything still works locally.' });
       return;
@@ -343,7 +347,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const signInWithEmail = useCallback(
     async (email: string) => {
-      const client = supabase();
+      const client = await supabaseReady();
       if (!client) {
         toast({ tone: 'warn', title: 'Sign-in is not configured', body: 'Add your Supabase keys in .env.local to enable accounts.' });
         return { error: 'not-configured' };
@@ -363,7 +367,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const signOut = useCallback(async () => {
-    const client = supabase();
+    const client = await supabaseReady();
     if (client) await client.auth.signOut();
     setCurrentUserId(GUEST_ID);
     setProfile(null);

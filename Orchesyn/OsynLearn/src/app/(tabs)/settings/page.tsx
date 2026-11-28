@@ -12,7 +12,7 @@ import { voiceLabel } from '@/lib/speech/tts';
 import type { AccentTarget, CEFRLevel, Goal } from '@/types';
 import { Button, Card, SectionTitle, Segmented, Sheet } from '@/components/ui';
 import { UI_LANGUAGES } from '@/lib/i18n/ui';
-import { setRuntimeSupabase, supabase, isSupabaseConfigured } from '@/lib/db/supabase';
+import { setRuntimeSupabase, supabaseReady, isSupabaseConfigured } from '@/lib/db/supabase';
 import { cloudConfig } from '@/lib/speech/cloud';
 import { readConsent, saveConsent, type Consent } from '@/lib/privacy/consent';
 import { clearAnalytics } from '@/lib/analytics';
@@ -643,7 +643,7 @@ function PrivacyCenter() {
   const cloud = cloudConfig();
 
   const recover = async () => {
-    const client = supabase();
+    const client = await supabaseReady();
     if (!client || !isSupabaseConfigured()) {
       toast({ tone: 'warn', title: 'Cloud not connected', body: 'Account recovery needs a Supabase project — add it in Cloud sync first.' });
       return;
@@ -708,8 +708,7 @@ function PrivacyCenter() {
           <Button
             variant="danger"
             onClick={() => {
-              const client = supabase();
-              toast({ tone: 'info', title: 'Deletion requested', body: isSupabaseConfigured() && client ? 'Account deletion will be processed server-side; local data cleared now.' : 'Local data cleared; cloud deletion applies once Supabase is connected.' });
+              toast({ tone: 'info', title: 'Deletion requested', body: isSupabaseConfigured() ? 'Account deletion will be processed server-side; local data cleared now.' : 'Local data cleared; cloud deletion applies once Supabase is connected.' });
               try {
                 window.localStorage.clear();
               } catch {

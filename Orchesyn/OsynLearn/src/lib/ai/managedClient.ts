@@ -9,6 +9,12 @@
  * the assessment for retry (recoverable upload failures).
  */
 import type { AssessmentMeta, ValidatedAssessment } from './managed';
+import { cachedAssessment, storeAssessment } from './assessment-cache';
+import type { KV } from '@/lib/store/migrations';
+
+const kv = (): KV | null => {
+  try { return typeof window !== 'undefined' ? window.localStorage : null; } catch { return null; }
+};
 
 export interface ManagedStatus {
   configured: boolean;
@@ -49,9 +55,20 @@ export interface ManagedResult {
   meta?: AssessmentMeta;
   reason?: string;
   detail?: string;
+  /** true when served from the on-device assessment cache (zero tokens) */
+  cached?: boolean;
 }
 
-async function post(path: string, payload: Record<string, unknown>): Promise<ManagedResult> {
+async function post(path: string, payload: Record<string, unknown>, kind: 'writing' | 'speaking'): Promise<ManagedResult> {
+  // U4: identical submission => cached assessment, zero tokens, works offline.
+  const storage = kv();
+  if (storage) {
+    const hit = cachedAssessment<ManagedResult>(storage, kind, payload);
+    if (hit?.ok) {
+      recordUsage({ ...(hit.meta ?? {}), cached: true } as AssessmentMeta);
+      return { ...hit, cached: true };
+    }
+  }
   try {
     const res = await fetch(path, {
       method: 'POST',
@@ -59,24 +76,28 @@ async function post(path: string, payload: Record<string, unknown>): Promise<Man
       body: JSON.stringify(payload),
     });
     const j = (await res.json()) as ManagedResult;
-    if (j.ok && j.meta) recordUsage(j.meta);
+    if (j.ok && j.meta) {
+      recordUsage(j.meta);
+      if (storage) storeAssessment(storage, kind, payload, j);
+    }
     return j;
   } catch {
     return { ok: false, reason: 'network' };
   }
 }
 
-export const assessWritingManaged = (payload: Record<string, unknown>) => post('/api/ai/assess/writing', payload);
-export const assessSpeakingManaged = (payload: Record<string, unknown>) => post('/api/ai/assess/speaking', payload);
+export const assessWritingManaged = (payload: Record<string, unknown>) => post('/api/ai/assess/writing', payload, 'writing');
+export const assessSpeakingManaged = (payload: Record<string, unknown>) => post('/api/ai/assess/speaking', payload, 'speaking');
 
 /* ------------------------------ usage ledger ------------------------------ */
 
 const USAGE_KEY = 'stim:ai-usage';
 
-export function recordUsage(meta: AssessmentMeta): void {
+export function recordUsage(meta: AssessmentMeta & { cached?: boolean; at?: string }): void {
   try {
     const list = JSON.parse(window.localStorage.getItem(USAGE_KEY) ?? '[]') as AssessmentMeta[];
-    window.localStorage.setItem(USAGE_KEY, JSON.stringify([meta, ...list].slice(0, 200)));
+    const entry = { ...meta, at: meta.at ?? new Date().toISOString() }; // U4 meter needs timestamps
+    window.localStorage.setItem(USAGE_KEY, JSON.stringify([entry, ...list].slice(0, 200)));
   } catch {
     /* fine */
   }
