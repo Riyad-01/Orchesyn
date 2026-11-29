@@ -73,7 +73,7 @@ export function ManagedAssessmentPanel({ report }: { report: FeedbackReport }) {
         setMeta(r.meta);
         setStatus('done');
       } else {
-        if (r.reason !== 'insufficient-evidence') {
+        if (r.reason !== 'insufficient-evidence' && r.reason !== 'allowance-exhausted') {
           queueAssessment('speaking', payload, r.reason ?? 'error', report.transcript.slice(0, 80));
           setPending(pendingAssessments().filter((p) => p.kind === 'speaking'));
         }
@@ -132,7 +132,15 @@ export function ManagedAssessmentPanel({ report }: { report: FeedbackReport }) {
         </Card>
       )}
 
-      {status === 'failed' && (
+      {status === 'failed' && failReason === 'allowance-exhausted' && (
+        <Card className="border-warn/40 p-4">
+          <p className="text-xs leading-relaxed text-warn">
+            Monthly managed AI allowance used up. Your recording and transcript are safe and the provisional report above stands —
+            the allowance resets next month, and previously assessed submissions stay available from the cache.
+          </p>
+        </Card>
+      )}
+      {status === 'failed' && failReason !== 'allowance-exhausted' && (
         <Card className="border-warn/40 p-4">
           <p className="text-xs leading-relaxed text-warn">
             Completed assessment unavailable ({failReason}). Your recording and transcript are safe — the provisional report above stands, and

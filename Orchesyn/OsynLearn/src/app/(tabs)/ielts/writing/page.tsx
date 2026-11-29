@@ -184,8 +184,12 @@ export default function IeltsWritingPage() {
         };
       } else {
         // Work preserved + queued; explain the limitation honestly.
-        queueAssessment('writing', payload, r.reason ?? 'error', essay.slice(0, 80));
-        setNotice(`Managed assessment unavailable (${r.reason ?? 'error'}) — your essay is saved and queued for retry. Showing the on-device provisional estimate instead.`);
+        if (r.reason === 'allowance-exhausted') {
+          setNotice('Monthly managed AI allowance used up — your essay is saved and the on-device provisional estimate is shown. The allowance resets next month (or upgrade on the Pricing page).');
+        } else {
+          queueAssessment('writing', payload, r.reason ?? 'error', essay.slice(0, 80));
+          setNotice(`Managed assessment unavailable (${r.reason ?? 'error'}) — your essay is saved and queued for retry. Showing the on-device provisional estimate instead.`);
+        }
         setPending(pendingAssessments().filter((p) => p.kind === 'writing'));
       }
     }

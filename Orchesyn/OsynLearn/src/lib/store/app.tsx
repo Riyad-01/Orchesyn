@@ -6,12 +6,14 @@ import { startVitalsCapture } from '@/lib/obs/vitals';
 import { startErrorCapture } from '@/lib/obs/errors';
 import { refreshRuntimeConfig } from '@/lib/config/client';
 import { shadowAppend } from '@/lib/ledger/store';
+import { runParityCheck } from '@/lib/ledger/parity';
 import {
   createContext,
   useCallback,
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -204,6 +206,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const refresh = useCallback(() => load(userId), [load, userId]);
 
+  /* U3 parity mode: once per boot, compare ledger folds vs legacy views and
+     persist the report for the admin scoreboard. Fire-and-forget. */
+  const parityRan = useRef(false);
+  useEffect(() => {
+    if (loading || parityRan.current) return;
+    parityRan.current = true;
+    void runParityCheck(sessions, profile?.dailyGoalMin ?? 10);
+  }, [loading, sessions, profile?.dailyGoalMin]);
+
   useEffect(() => {
     let cancelled = false;
     void (async () => {
@@ -279,7 +290,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       });
       // U3 shadow write: the attempt becomes an immutable ledger event too
       shadowAppend('session.completed', session.id, {
-        minutes: Math.max(1, Math.round(((session.finishedAt ? Date.parse(session.finishedAt) : Date.now()) - Date.parse(session.startedAt)) / 60000) || 1),
+        // spoken minutes, 2dp — the SAME quantity legacy streaks measure (spokenSec),
+        // so ledger folds can reach parity with computeStreak (U3 parity mode)
+        minutes: Math.round(((session.spokenSec ?? 0) / 60) * 100) / 100,
         band: report.band,
         struggles: report.focusAreas ?? [],
       }, session.finishedAt ?? new Date().toISOString());

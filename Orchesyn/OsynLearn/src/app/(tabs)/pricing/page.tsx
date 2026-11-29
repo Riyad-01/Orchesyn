@@ -6,6 +6,7 @@ import { Badge, Button, Card, Chip, SectionTitle, Spinner } from '@/components/u
 import { useApp } from '@/lib/store/app';
 import { formatMoney, type Currency, type Entitlements } from '@/lib/billing/plans';
 import { effectiveOffers, refreshRuntimeConfig } from '@/lib/config/client';
+import { cacheEntitlements } from '@/lib/ai/allowance';
 
 /**
  * Offers & billing. Entitlements are SERVER-computed: the checkout screen is
@@ -69,6 +70,7 @@ export default function PricingPage() {
     if (r.ok) {
       const j = await r.json();
       setEnts(j.entitlements);
+      cacheEntitlements(j.entitlements); // U4: allowance policy reads this cache
       setHistory(j.history ?? []);
     }
   };

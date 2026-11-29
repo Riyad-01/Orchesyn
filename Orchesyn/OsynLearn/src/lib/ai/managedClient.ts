@@ -70,6 +70,16 @@ async function post(path: string, payload: Record<string, unknown>, kind: 'writi
       return { ...hit, cached: true };
     }
   }
+  // U4 enforcement: the monthly allowance gates NEW spend only — cached
+  // assessments (above) stay available, and no network happens past this line.
+  const { allowanceExhausted } = await import('./allowance');
+  if (allowanceExhausted()) {
+    return {
+      ok: false,
+      reason: 'allowance-exhausted',
+      detail: 'This month\'s managed AI allowance is used up. On-device feedback and cached assessments remain available; the allowance resets next month.',
+    };
+  }
   try {
     const res = await fetch(path, {
       method: 'POST',

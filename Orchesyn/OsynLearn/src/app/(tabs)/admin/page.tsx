@@ -21,6 +21,68 @@ interface Overview {
   ledger: { kind?: string; clientId?: string; latencyMs?: number; costUsd?: number; error?: string }[];
 }
 
+function LedgerPanel() {
+  const [state, setState] = useState<{
+    counts: Record<string, number>;
+    earliest: string | null;
+    parity: import('@/lib/ledger/parity').ParityReport | null;
+    streak: number;
+    minutesByDay: number;
+    allowance: import('@/lib/ai/allowance').AllowanceSnapshot | null;
+  } | null>(null);
+  useEffect(() => {
+    void (async () => {
+      try {
+        const [{ practiceLedger }, { foldStreak, foldDailyMinutes }, { readParityHistory }, { allowanceSnapshot }] = await Promise.all([
+          import('@/lib/ledger/store'),
+          import('@/lib/ledger/folds'),
+          import('@/lib/ledger/parity'),
+          import('@/lib/ai/allowance'),
+        ]);
+        const ledger = practiceLedger();
+        const events = ledger ? await ledger.list() : [];
+        const counts: Record<string, number> = {};
+        for (const e of events) counts[e.type] = (counts[e.type] ?? 0) + 1;
+        setState({
+          counts,
+          earliest: events.length ? [...events].map((e) => e.at).sort()[0] : null,
+          parity: readParityHistory()[0] ?? null,
+          streak: foldStreak(events, 10),
+          minutesByDay: Object.keys(foldDailyMinutes(events)).length,
+          allowance: allowanceSnapshot(),
+        });
+      } catch { setState(null); }
+    })();
+  }, []);
+  if (!state) return <p className="mt-2 text-xs text-muted">Ledger unavailable…</p>;
+  const p = state.parity;
+  const verdict = (v: boolean | null) => (v === null ? 'not comparable yet' : v ? 'MATCH ✓' : 'DIVERGED ✗');
+  return (
+    <div className="mt-2 grid gap-2 text-xs text-muted md:grid-cols-2">
+      <div>
+        <p className="font-bold text-ink">Shadow log</p>
+        <p>{Object.entries(state.counts).map(([t, n]) => `${t}: ${n}`).join(' · ') || 'no events yet'}</p>
+        <p>{state.earliest ? `since ${state.earliest.slice(0, 10)} · ${state.minutesByDay} active days · fold streak ${state.streak}` : 'coverage starts with the first practice after this deploy'}</p>
+        <p className="mt-2 font-bold text-ink">AI allowance (U4 enforcement)</p>
+        {state.allowance && <p>{state.allowance.used} used / {state.allowance.allowance} per month ({state.allowance.offer}) · {state.allowance.remaining} remaining in {state.allowance.month}</p>}
+      </div>
+      <div>
+        <p className="font-bold text-ink">Parity vs legacy views</p>
+        {p ? (
+          <>
+            <p>streak: legacy {p.legacyStreak} vs ledger {p.ledgerStreak} — {verdict(p.streakParity)} ({p.coverageDays}d coverage)</p>
+            <p>minutes today: legacy {p.legacyMinutesToday} vs ledger {p.ledgerMinutesToday} — {verdict(p.minutesParity)}</p>
+            <p>coach-inclusive candidate streak: {p.ledgerStreakWithCoach}</p>
+            <p className="text-faint">checked {p.at.slice(0, 16).replace('T', ' ')} — promotion stays manual until parity holds across a full streak window</p>
+          </>
+        ) : (
+          <p>no parity report yet — it runs once per boot after data loads</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function ScoreboardPanel() {
   const [board, setBoard] = useState<import('@/lib/obs/scoreboard').Scoreboard | null>(null);
   useEffect(() => {
@@ -164,6 +226,11 @@ export default function AdminPage() {
           <Card className="p-5">
             <SectionTitle title="Weekly scoreboard — gates" hint="U6, SYSTEM-DESIGN.md: vitals + errors + retention + AI cost, on-device" />
             <ScoreboardPanel />
+          </Card>
+
+          <Card className="p-5">
+            <SectionTitle title="Practice ledger — shadow mode" hint="U3: append-only events, fold views, parity vs legacy before any promotion" />
+            <LedgerPanel />
           </Card>
 
           <Card className="p-5">
