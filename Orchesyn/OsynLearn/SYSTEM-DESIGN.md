@@ -46,7 +46,7 @@ Every future rename/restructure is a 5-line entry instead of scattered special
 cases. This is the same discipline databases use, applied to the device.
 - Serves: future-proofing every feature; zero data loss on upgrades — ever.
 
-### U3 — Append-only practice ledger (event-sourced learner data)  *(✅ SHIPPED e800663 — shadow mode behind osyn:flag:ledger; folds in lib/ledger/folds.ts)*
+### U3 — Append-only practice ledger (event-sourced learner data)  *(✅ SHIPPED e800663; b103299 adds PARITY MODE — boot-time fold-vs-legacy comparison on /admin; promotion stays manual)*
 Store every completed practice/assessment as an immutable event in IndexedDB
 (`{type, at, payload, key}`), derive everything else (streaks, band history,
 weekly digest) by folding the log. LocalStorage keeps only small prefs.
@@ -57,7 +57,7 @@ Why it's the advanced choice that is ALSO slim:
 - the teacher digest (Masterplan-2 Move 1) is a fold over the same log — no new storage;
 - storage cost ~1 KB/event; a heavy year of practice is still < 2 MB.
 
-### U4 — AI cost-control layer  *(✅ SHIPPED 59a45ca — content-hash cache + monthly meter; cached hits are free)*
+### U4 — AI cost-control layer  *(✅ COMPLETE b103299 — meter + ENFORCEMENT: typed allowance-exhausted refusal before any network; allowance from entitlements cache else config-as-data)*
 G-A requires AI cost ≤ 35% of revenue; that must be an engineering artifact, not a hope:
 - **content-hash response cache** (IndexedDB): identical drill prompt + same answer
   text → cached assessment, zero tokens;
@@ -67,7 +67,7 @@ G-A requires AI cost ≤ 35% of revenue; that must be an engineering artifact, n
 - **degrade gracefully**: allowance exhausted → local heuristic scoring
   (lib/scoring already exists) with an honest "AI quota used" label — never a paywall mid-session.
 
-### U5 — Contract tests on the storage boundary  *(⏳ BLOCKED on Supabase credentials)*
+### U5 — Contract tests on the storage boundary  *(🟡 HARNESS SHIPPED b103299 — contract runs vs LocalRepository; Supabase block self-activates when OSYN_SUPABASE_URL/ANON_KEY exist)*
 One test suite that runs against BOTH the jsonstore stand-in and (when creds exist)
 a real Supabase project: same operations, same assertions. The day J4 unblocks,
 the swap is proven by tests, not bravado. ~150 lines, zero new deps.
