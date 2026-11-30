@@ -7,7 +7,64 @@ import { useApp } from '@/lib/store/app';
 import { useT } from '@/lib/i18n/use-t';
 import { historyStats } from '@/lib/insights/history-stats';
 import { overallUnseenAccuracy, unseenAccuracy } from '@/lib/insights/mastery';
-import { useMemo } from 'react';
+import { buildWeeklyReportCard } from '@/lib/insights/report-card';
+import { renderShareCard, shareCard } from '@/lib/share/card';
+import type { SrsCard } from '@/lib/scoring/srs';
+import { useMemo, useState } from 'react';
+import { Button } from '@/components/ui';
+
+function readSrsDecks(): SrsCard[] {
+  try {
+    const a = JSON.parse(window.localStorage.getItem('osyn:srs') ?? '[]') as SrsCard[];
+    const b = JSON.parse(window.localStorage.getItem('osyn:wordbank-srs') ?? '[]') as SrsCard[];
+    return [...a, ...b];
+  } catch { return []; }
+}
+
+function WeeklyCard() {
+  const { profile, sessions, streak } = useApp();
+  const [shareState, setShareState] = useState<'idle' | 'busy' | 'shared' | 'downloaded'>('idle');
+  const card = useMemo(() => buildWeeklyReportCard(sessions, typeof window === 'undefined' ? [] : readSrsDecks()), [sessions]);
+  const share = async () => {
+    setShareState('busy');
+    try {
+      const url = await renderShareCard({
+        name: profile?.name ?? 'OsynLearn learner',
+        headline: card.bestBand ? `Week of ${card.weekOf} · best band ${card.bestBand.toFixed(1)}` : `Week of ${card.weekOf}`,
+        subtitle: `${card.minutes} min · ${card.activeDays} active day${card.activeDays === 1 ? '' : 's'} · ${card.sessions} sessions`,
+        dims: card.retention !== null ? [{ label: 'vocab retained', value: Math.round(card.retention * 100) }] : [],
+        streak: streak.current || undefined,
+        footer: card.trend.verdict === 'improving' ? 'Trending up 📈 — OsynLearn' : 'OsynLearn — Learn more. Become more.',
+      });
+      setShareState(await shareCard(url, `osynlearn-week-${card.weekOf}.png`, 'My OsynLearn week'));
+    } catch { setShareState('idle'); }
+  };
+  if (card.thin) {
+    return (
+      <Card className="p-4">
+        <p className="text-xs font-extrabold uppercase tracking-widest text-muted">This week</p>
+        <p className="mt-1.5 text-sm text-muted">{card.sessions === 0 ? 'No sessions yet this week — the report card starts after your first rep.' : 'One session so far — one more and this becomes a real report card.'}</p>
+      </Card>
+    );
+  }
+  return (
+    <Card className="p-4">
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-xs font-extrabold uppercase tracking-widest text-muted">Weekly report card · {card.weekOf}</p>
+        <Button variant="secondary" size="sm" onClick={() => void share()} disabled={shareState === 'busy'}>
+          {shareState === 'busy' ? 'Rendering…' : shareState === 'shared' ? 'Shared ✓' : shareState === 'downloaded' ? 'Saved ✓' : 'Share card'}
+        </Button>
+      </div>
+      <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="rounded-xl bg-surface2/70 p-2.5 text-center"><p className="text-sm font-extrabold text-ink">{card.minutes}</p><p className="text-[10px] font-bold text-faint">minutes</p></div>
+        <div className="rounded-xl bg-surface2/70 p-2.5 text-center"><p className="text-sm font-extrabold text-ink">{card.activeDays}/7</p><p className="text-[10px] font-bold text-faint">active days</p></div>
+        <div className="rounded-xl bg-surface2/70 p-2.5 text-center"><p className="text-sm font-extrabold text-ink">{card.bestBand ? card.bestBand.toFixed(1) : '—'}</p><p className="text-[10px] font-bold text-faint">best band</p></div>
+        <div className="rounded-xl bg-surface2/70 p-2.5 text-center"><p className="text-sm font-extrabold text-ink">{card.retention !== null ? `${Math.round(card.retention * 100)}%` : '—'}</p><p className="text-[10px] font-bold text-faint">vocab retained</p></div>
+      </div>
+      <p className="mt-2.5 text-[11px] leading-snug text-muted"><span className="font-extrabold text-ink">Next week's one focus:</span> {card.focus}</p>
+    </Card>
+  );
+}
 
 /** Progress hub — the evidence trail: numbers first, detail one tap deep. */
 export default function ProgressPage() {
@@ -44,6 +101,8 @@ export default function ProgressPage() {
           </div>
         ))}
       </div>
+
+      <WeeklyCard />
 
       <Card className="p-4">
         <p className="text-xs font-extrabold uppercase tracking-widest text-muted">Progress = performance on unseen material</p>
