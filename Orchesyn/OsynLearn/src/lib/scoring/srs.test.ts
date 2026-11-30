@@ -4,21 +4,21 @@ import { DAY, LEARN_STEP, buildPlan, dueCards, gradeCard, newCard, planFeasible 
 describe('spaced repetition', () => {
   const now = 1_000_000;
 
-  it('a miss reschedules in 10 minutes and resets reps', () => {
-    const c = gradeCard({ ...newCard('x', now), interval: 4, reps: 3 }, 'again', now);
+  it('a learning-step miss reschedules in 10 minutes and resets reps (v2: mature cards lapse PARTIALLY — see srs-v2.test.ts)', () => {
+    const c = gradeCard({ ...newCard('x', now), interval: 1, reps: 1 }, 'again', now);
     expect(c.due).toBe(now + LEARN_STEP);
     expect(c.interval).toBe(0);
     expect(c.lapses).toBe(1);
   });
 
-  it('a hit doubles spacing 1d → 2d → 4d, capped at 60d', () => {
+  it('hits grow spacing by the ease factor, capped at 120d (v2 SM-2)', () => {
     let c = newCard('x', now);
     c = gradeCard(c, 'good', now);
     expect(c.interval).toBe(1);
     c = gradeCard(c, 'good', now);
-    expect(c.interval).toBe(2);
+    expect(c.interval).toBe(3); // 1 × 2.5 ease, rounded
     for (let i = 0; i < 10; i++) c = gradeCard(c, 'good', now);
-    expect(c.interval).toBeLessThanOrEqual(60);
+    expect(c.interval).toBeLessThanOrEqual(120);
   });
 
   it('dueCards only returns cards whose time has come', () => {

@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, BrainCircuit, CalendarRange, Flame, RotateCcw, Volume2 } from 'lucide-react';
 import { speak } from '@/lib/speech/tts';
 import { VOCAB } from '@/lib/data/ielts-vocab';
-import { buildPlan, dueCards, gradeCard, newCard, planFeasible, streakOf, type SrsCard } from '@/lib/scoring/srs';
+import { buildPlan, dueCards, gradeCard, newCard, planFeasible, retentionStats, reviewQueue, streakOf, type SrsCard } from '@/lib/scoring/srs';
 import { Badge, Button, Card, SectionTitle, Segmented } from '@/components/ui';
 
 /**
@@ -81,13 +81,15 @@ function WordBank() {
     setCards(merged);
   }, []);
 
-  const due = useMemo(() => dueCards(cards, Date.now()), [cards, tick]); // eslint-disable-line react-hooks/exhaustive-deps
+  // v2: due cards ordered by retrievability — review what you're closest to forgetting
+  const due = useMemo(() => reviewQueue(cards, Date.now()), [cards, tick]); // eslint-disable-line react-hooks/exhaustive-deps
+  const retention = useMemo(() => retentionStats(cards, Date.now()), [cards, tick]); // eslint-disable-line react-hooks/exhaustive-deps
   const queue = due.length ? due : cards.slice(0, 5); // when nothing is due, offer fresh cards
   const card = queue[idx % Math.max(1, queue.length)];
   const item = VOCAB.find((v) => v.id === card?.id);
   const totalReps = streakOf(cards);
 
-  const grade = (g: 'again' | 'good') => {
+  const grade = (g: 'again' | 'good' | 'easy') => {
     if (!card) return;
     const now = Date.now();
     const next = cards.map((c) => (c.id === card.id ? gradeCard(c, g, now) : c));
@@ -136,10 +138,16 @@ function WordBank() {
                 <RotateCcw className="h-4 w-4" /> Still learning
               </Button>
               <Button className="border-good/40 bg-good/15 text-good hover:bg-good/25" onClick={() => grade('good')}>
-                Knew it · schedule next review
+                Knew it
+              </Button>
+              <Button variant="ghost" className="border-brand/40 text-brand" onClick={() => grade('easy')}>
+                Too easy
               </Button>
             </div>
-            <p className="text-[11px] text-faint">“Still learning” brings it back in 10 minutes; “knew it” doubles the spacing (1d → 2d → 4d…).</p>
+            <p className="text-[11px] text-faint">“Still learning” returns in 10 min and mature words keep half their spacing. “Knew it” grows spacing by the word's own ease. “Too easy” accelerates it — the deck adapts per word.</p>
+            {retention.retentionRate !== null && (
+              <p className="text-[11px] font-bold text-muted">Retention: {Math.round(retention.retentionRate * 100)}% of {retention.learned} studied words still in memory{retention.leeches > 0 ? ` · ${retention.leeches} stubborn word${retention.leeches === 1 ? '' : 's'} — try using them in a speaking rep instead` : ''}</p>
+            )}
           </div>
         )}
       </Card>

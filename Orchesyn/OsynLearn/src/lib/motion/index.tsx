@@ -11,7 +11,7 @@
  * lazy-load. `strict` guarantees nobody reintroduces the full `motion` import
  * under this provider without a loud dev-time error.
  */
-import { LazyMotion, m, AnimatePresence } from 'framer-motion';
+import { LazyMotion, MotionConfig, m, AnimatePresence } from 'framer-motion';
 import type { ReactNode } from 'react';
 
 const loadFeatures = () => import('./features').then((mod) => mod.default);
@@ -19,7 +19,7 @@ const loadFeatures = () => import('./features').then((mod) => mod.default);
 export function MotionProvider({ children }: { children: ReactNode }) {
   return (
     <LazyMotion features={loadFeatures} strict>
-      {children}
+      <MotionConfig reducedMotion="user">{children}</MotionConfig>
     </LazyMotion>
   );
 }

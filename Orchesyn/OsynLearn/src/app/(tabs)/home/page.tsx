@@ -22,6 +22,8 @@ import { useApp } from '@/lib/store/app';
 import { coachNote } from '@/lib/insights/history-stats';
 import { useT } from '@/lib/i18n/use-t';
 import { smartNextActions, type NextAction } from '@/lib/insights/next-action';
+import { bandTrend } from '@/lib/insights/trend';
+import { difficultyAdvice } from '@/lib/insights/difficulty';
 import { examCountdown, paceAdvice, personalStartOrder, targetGap, type StartHref } from '@/lib/insights/personalize';
 import { formatSeconds, localDateKey, relativeTime, scoreTone, TONE_VAR } from '@/lib/utils';
 import { TOPICS, pickTopic } from '@/lib/data/topics';
@@ -126,6 +128,7 @@ export default function HomePage() {
 
       <CoachTip />
       <JumpBackIn />
+      <LearningBrain />
 
       {/* smart coach note */}
       <Link href={note.href} className="tap card lift group flex items-center gap-3 border-brand/25 p-4" style={{ background: 'linear-gradient(120deg, rgb(var(--brand) / 0.10), transparent 60%)' }}>
@@ -466,6 +469,54 @@ function CoachTip() {
         <span>🎧 IELTS now has Listening, Reading &amp; Writing too</span>
       </div>
     </Card>
+  );
+}
+
+/* ------------------------------------------------------------------ *
+ * LearningBrain — honest trend + flow-channel difficulty, from real data
+ * ------------------------------------------------------------------ */
+
+const TREND_FACE: Record<string, { icon: string; cls: string }> = {
+  improving: { icon: '📈', cls: 'border-good/40 text-good' },
+  plateau: { icon: '🧗', cls: 'border-warn/40 text-warn' },
+  dipping: { icon: '🛟', cls: 'border-warn/40 text-warn' },
+  noisy: { icon: '🎢', cls: 'border-line text-muted' },
+};
+
+function LearningBrain() {
+  const { sessions } = useApp();
+  const brain = useMemo(() => {
+    const trend = bandTrend(sessions);
+    return { trend, difficulty: difficultyAdvice(sessions, trend) };
+  }, [sessions]);
+  if (brain.trend.verdict === 'insufficient') return null; // honesty: no chip beats a fake chip
+  const face = TREND_FACE[brain.trend.verdict] ?? TREND_FACE.noisy;
+  const d = brain.difficulty;
+  return (
+    <section aria-label="Learning insights" className="grid gap-2.5 sm:grid-cols-2">
+      <div className={`card flex items-start gap-3 p-3.5 ${face.cls.split(' ')[0]}`}>
+        <span className="text-xl" aria-hidden>{face.icon}</span>
+        <div className="min-w-0">
+          <p className={`text-xs font-extrabold ${face.cls.split(' ')[1]}`}>
+            {brain.trend.verdict === 'improving' ? 'Trending up' : brain.trend.verdict === 'plateau' ? 'Plateau detected' : brain.trend.verdict === 'dipping' ? 'Soft patch' : 'High variance'}
+            <span className="ml-1.5 font-semibold text-faint">last {brain.trend.n} sessions</span>
+          </p>
+          <p className="mt-0.5 text-[11px] leading-snug text-muted">{brain.trend.note}</p>
+        </div>
+      </div>
+      {d.successRate !== null && (
+        <div className="card flex items-start gap-3 p-3.5">
+          <span className="text-xl" aria-hidden>{d.move === 'harder' ? '⬆️' : d.move === 'easier' ? '⬇️' : '🎯'}</span>
+          <div className="min-w-0">
+            <p className="text-xs font-extrabold text-ink">
+              {d.move === 'harder' ? 'Level up your prompts' : d.move === 'easier' ? 'Step down one level' : 'Difficulty is right'}
+              <span className="ml-1.5 font-semibold text-faint">{d.successRate}% avg</span>
+            </p>
+            <p className="mt-0.5 text-[11px] leading-snug text-muted">{d.why}</p>
+          </div>
+        </div>
+      )}
+    </section>
   );
 }
 
