@@ -502,6 +502,59 @@ const browser = await chromium.launch({
   await ctx.close();
 }
 
+/* ===================== DU duel mode (code challenge) ===================== */
+{
+  // mirror of src/lib/duel/duel-pure.ts codec — keeps the journey self-contained
+  const fnv1a = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return h >>> 0; };
+  const makeCode = (topicId, band10, name, day) => {
+    const body = Buffer.from(JSON.stringify([1, topicId, band10, name, day]), 'utf8').toString('base64url');
+    return `OD1.${body}.${fnv1a(body).toString(36)}`;
+  };
+
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  await seedProfile(p);
+
+  // junk code is rejected, never half-trusted
+  await p.goto(B + '/duel', { waitUntil: 'load' });
+  await p.waitForTimeout(700);
+  const t0 = await p.evaluate(() => document.body.innerText);
+  log('DU', 'duel landing offers both roles (start + answer a code)', /Duel a friend/i.test(t0) && /Throw down the gauntlet/.test(t0) && /Answer a challenge/.test(t0));
+  await p.locator('textarea').fill('OD1.garbage.zzz');
+  await p.getByRole('button', { name: 'Load the challenge' }).click();
+  await p.waitForTimeout(400);
+  const t1 = await p.evaluate(() => document.body.innerText);
+  log('DU', 'tampered code is refused with a human message', /doesn't check out/.test(t1));
+
+  // respond flow via deep link, typed fallback end to end
+  const code = makeCode('t-morning-routine', 65, 'Anika', new Date().toISOString().slice(0, 10));
+  await p.goto(B + `/duel?c=${code}`, { waitUntil: 'load' });
+  await p.waitForTimeout(800);
+  const t2 = await p.evaluate(() => document.body.innerText);
+  log('DU', 'deep link decodes to the incoming challenge card', /Anika scored band 6\.5/.test(t2) && /morning routine/i.test(t2));
+
+  await p.getByRole('button', { name: 'Accept the duel' }).click();
+  await p.waitForTimeout(600);
+  await p.getByRole('button', { name: /No mic\? Type it instead/ }).click();
+  await p.locator('textarea').fill('Every morning I wake up at six and make a strong cup of tea before anyone else is awake. I enjoy the quiet time because it lets me plan my day properly, review my goals, and occasionally read a few pages of a novel before the chaos of breakfast begins in our busy household.');
+  await p.getByRole('button', { name: /Analyse my answer/ }).click();
+  await p.waitForTimeout(6000);
+  const t3 = await p.evaluate(() => document.body.innerText);
+  const verdictShown = /(You win!|Dead heat|holds the crown)/.test(t3) && /send the rematch code/i.test(t3);
+  log('DU', 'responder speaks the same topic and gets an honest verdict', verdictShown, verdictShown ? '' : t3.slice(0, 200));
+
+  // the rematch code on screen is a valid, decodable duel code
+  const rematch = await p.locator('[data-testid="duel-code"]').first().innerText().catch(() => '');
+  const parts = rematch.trim().split('.');
+  const rematchOk = parts.length === 3 && parts[0] === 'OD1' && fnv1a(parts[1]).toString(36) === parts[2];
+  log('DU', 'the rematch code is valid and checksummed', rematchOk, rematch.slice(0, 40));
+
+  // verdict page stays on /duel (no auto hand-off to /report), feedback still linked
+  const url = p.url();
+  log('DU', 'duel keeps you in the arena with feedback one tap away', url.includes('/duel') && /full feedback/i.test(t3), url);
+  await ctx.close();
+}
+
 console.log(`\nTOTAL: ${pass} passed, ${fail} failed`);
 await browser.close();
 process.exit(fail ? 1 : 0);

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Bot, Briefcase, FlaskConical, MessageCircle, Mic, NotebookPen } from 'lucide-react';
+import { Bot, Briefcase, FlaskConical, MessageCircle, Mic, NotebookPen, Swords } from 'lucide-react';
 import { useApp } from '@/lib/store/app';
 import { useT } from '@/lib/i18n/use-t';
 
@@ -20,6 +20,7 @@ export default function PractisePage() {
     { href: '/coach', icon: MessageCircle, title: 'Coach', blurb: 'Scenario conversations with live tips while you talk.', status: lastFor(['coach']), min: 3 },
     { href: '/lab', icon: FlaskConical, title: 'Fluency Lab', blurb: 'The 4/3/2 protocol — fluency gains you can measure.', status: lastFor(['lab']), min: 6 },
     { href: '/interview', icon: Briefcase, title: 'Live Interview', blurb: 'It asks, listens through your mic, and judges like a panel.', status: lastFor(['interview']), min: 10 },
+    { href: '/duel', icon: Swords, title: 'Duel a Friend', blurb: 'Same topic, two speakers, one verdict. Challenge travels as a code.', status: 'new', min: 2 },
     { href: '/diary', icon: NotebookPen, title: 'Voice Diary', blurb: '30 seconds a day, kept on-device. In two weeks, hear the difference.', status: 'daily ritual', min: 1 },
     { href: '/ai', icon: Bot, title: 'AI Tutor', blurb: 'Eight expert modes — grammar, vocabulary, role-play, anything.', status: 'chat', min: 2 },
   ];

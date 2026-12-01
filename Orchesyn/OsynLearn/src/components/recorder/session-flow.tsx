@@ -51,6 +51,8 @@ export interface SessionFlowConfig {
   language?: string;
   /** called after the report is persisted */
   onSaved?: (report: FeedbackReport) => void;
+  /** skip the automatic hand-off to /report — the host page renders its own result UI */
+  stayOnSaved?: boolean;
 }
 
 type Phase = 'prep' | 'countdown' | 'recording' | 'analyzing' | 'saved' | 'error';
@@ -309,7 +311,7 @@ export function SessionFlow({ config }: { config: SessionFlowConfig }) {
         title: `Band ${report.band.toFixed(1)} · ${report.overall}/100`,
         body: 'Your feedback is ready.',
       });
-      router.push(`/report?id=${report.id}`);
+      if (!config.stayOnSaved) router.push(`/report?id=${report.id}`);
       upgradeInBackground(c, blob, report, whisperTried);
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
