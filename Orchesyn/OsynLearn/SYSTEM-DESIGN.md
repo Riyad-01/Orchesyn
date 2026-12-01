@@ -79,6 +79,17 @@ analytics already tracks. Lands in jsonstore (→ Supabase later), rendered as a
 one-page weekly scoreboard — the EXACT numbers gates G-A/G-B ask for.
 Privacy: no PII, no third party, aligns with the honesty moat (M5).
 
+### U8 — Data portability  *(✅ SHIPPED with v2 — local-first demands it)*
+One readable JSON envelope (`exportSnapshot`/`importSnapshot`, settings → Backup & restore).
+Learner keys only — diagnostics excluded; foreign/tampered/oversized files rejected whole.
+A lost phone stops being churn: export weekly, restore anywhere.
+
+### U9 — Storage quota guard  *(✅ SHIPPED with v2)*
+localStorage fails loudest exactly when the learner finishes a session. The guard
+(`quotaReport`/`guardQuota`, boot-wired) prunes DIAGNOSTICS FIRST (vitals ring →
+analytics → error groups → ledger fallback → ai-usage) at 80% of the 5MB floor.
+Learner data is never on the sacrifice list.
+
 ### U7 — Config-as-data  *(✅ SHIPPED 4a37f27 — public/config/runtime.json; proven price experiment $9→$7→$9 with zero rebuild)*
 Pricing, feature flags, AI allowances move to one versioned JSON
 (`public/config/runtime.json`, SWR-cached by the SW): a price experiment or a
@@ -92,6 +103,25 @@ experiments vs Stimuler get cheap.)
 - Supabase SDK → dynamic import (59a45ca): −62.7 kB gz on every route.
 - framer-motion → LazyMotion/m + async domMax (aca22b6): −27.4 kB gz on heaviest route.
 - Heaviest route now 221 kB gz (was 316.2 at U1 baseline — −30%).
+
+## 2b. Failure-mode table (v2 — what breaks, what happens instead)
+
+| Failure | Designed behaviour | Owner |
+|---|---|---|
+| Managed AI unreachable | typed reason, work preserved, retry queue — never invented scores | managedClient |
+| Monthly AI allowance gone | typed refusal BEFORE network; cache still serves; honest UI copy | U4 enforcement |
+| localStorage near-full | diagnostics pruned first at 80%; learner data untouched | U9 guard |
+| Storage write throws mid-import | all-or-nothing validation up front; rings re-cap on boot | U8 |
+| React render crash | route boundary → U6 error group; root crash → inline-styled global boundary | global-error |
+| Config JSON malformed | strict parser rejects whole; typed in-code fallback serves | U7 |
+| Ledger write fails | fire-and-forget shadow append; a lost event shows up as parity divergence | U3 |
+| SDK chunk fails to load | app runs local-only; supabase()/motion degrade gracefully | lazy-load pattern |
+| Schema from the future | migration no-ops; U8 import refuses newer-version envelopes | U2/U8 |
+
+## 2c. U3 promotion contract (codified)
+`promotionVerdict(history)`: ready ⇔ last **5** parity reports are comparable AND
+green on streak + minutes. One red resets the run. The /admin ledger panel shows
+the verdict; a HUMAN flips `osyn:flag:ledger` — the code only makes "when" a fact.
 
 ## 3. Delivery architecture (unchanged, stated as doctrine)
 

@@ -26,6 +26,7 @@ function LedgerPanel() {
     counts: Record<string, number>;
     earliest: string | null;
     parity: import('@/lib/ledger/parity').ParityReport | null;
+    promotion: import('@/lib/ledger/parity').PromotionVerdict;
     streak: number;
     minutesByDay: number;
     allowance: import('@/lib/ai/allowance').AllowanceSnapshot | null;
@@ -33,7 +34,7 @@ function LedgerPanel() {
   useEffect(() => {
     void (async () => {
       try {
-        const [{ practiceLedger }, { foldStreak, foldDailyMinutes }, { readParityHistory }, { allowanceSnapshot }] = await Promise.all([
+        const [{ practiceLedger }, { foldStreak, foldDailyMinutes }, { readParityHistory, promotionVerdict }, { allowanceSnapshot }] = await Promise.all([
           import('@/lib/ledger/store'),
           import('@/lib/ledger/folds'),
           import('@/lib/ledger/parity'),
@@ -47,6 +48,7 @@ function LedgerPanel() {
           counts,
           earliest: events.length ? [...events].map((e) => e.at).sort()[0] : null,
           parity: readParityHistory()[0] ?? null,
+          promotion: promotionVerdict(readParityHistory()),
           streak: foldStreak(events, 10),
           minutesByDay: Object.keys(foldDailyMinutes(events)).length,
           allowance: allowanceSnapshot(),
@@ -73,7 +75,8 @@ function LedgerPanel() {
             <p>streak: legacy {p.legacyStreak} vs ledger {p.ledgerStreak} — {verdict(p.streakParity)} ({p.coverageDays}d coverage)</p>
             <p>minutes today: legacy {p.legacyMinutesToday} vs ledger {p.ledgerMinutesToday} — {verdict(p.minutesParity)}</p>
             <p>coach-inclusive candidate streak: {p.ledgerStreakWithCoach}</p>
-            <p className="text-faint">checked {p.at.slice(0, 16).replace('T', ' ')} — promotion stays manual until parity holds across a full streak window</p>
+            <p className="text-faint">checked {p.at.slice(0, 16).replace('T', ' ')}</p>
+            <p className={`font-extrabold ${state.promotion.ready ? 'text-good' : 'text-ink'}`}>Promotion: {state.promotion.ready ? 'READY ✓' : 'not yet'} — {state.promotion.reason}</p>
           </>
         ) : (
           <p>no parity report yet — it runs once per boot after data loads</p>

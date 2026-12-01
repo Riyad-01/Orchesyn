@@ -148,6 +148,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     startVitalsCapture(); // U6: on-device web-vitals ring buffer
     startErrorCapture();  // U6: deduped JS error groups
     void refreshRuntimeConfig(); // U7: revalidate config-as-data in the background
+    try { // U9: prune diagnostics if the storage budget is threatened
+      void import('@/lib/store/quota').then(({ guardQuota }) => guardQuota(window.localStorage as unknown as import('@/lib/store/portability').EnumerableKV));
+    } catch { /* guard is best-effort */ }
   }, []);
 
   /* ---------------- theme ---------------- */

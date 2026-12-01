@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, Database, Download, Languages, LogIn, LogOut, Moon, Search, Sparkles, Sun, Trash2, Upload } from 'lucide-react';
 import { useApp } from '@/lib/store/app';
 import { seedDemoData } from '@/lib/data/seed';
+import { exportSnapshot, importSnapshot, type EnumerableKV } from '@/lib/store/portability';
 import { getRuntimeAi, setRuntimeAi, PROVIDER_PRESETS, type AiProviderId } from '@/lib/ai/provider';
 import { whisperAvailable } from '@/lib/speech/whisper';
 import { detectCapabilities, microphoneAvailable } from '@/lib/speech';
@@ -662,6 +663,8 @@ function PrivacyCenter() {
 
   return (
     <Card className="p-5">
+      <BackupRestore />
+      <div className="mt-5" />
       <SectionTitle title="Privacy & data" hint="you decide what leaves this device" />
       <div className="mt-3 space-y-2 text-xs leading-relaxed text-muted">
         <p className="font-bold text-ink">Who receives what</p>
@@ -722,5 +725,65 @@ function PrivacyCenter() {
         )}
       </div>
     </Card>
+  );
+}
+
+
+/* ------------------------------------------------------------------ *
+ * U8 — Backup & restore: the learner owns the data, as one readable file
+ * ------------------------------------------------------------------ */
+
+function BackupRestore() {
+  const [msg, setMsg] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement | null>(null);
+
+  const doExport = () => {
+    try {
+      const env = exportSnapshot(window.localStorage as unknown as EnumerableKV);
+      const blob = new Blob([JSON.stringify(env, null, 1)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `osynlearn-backup-${env.exportedAt.slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      setMsg(`Backup saved — ${Object.keys(env.keys).length} records, plain JSON you can open and read.`);
+    } catch {
+      setMsg('Export failed — storage unreadable.');
+    }
+  };
+
+  const doImport = async (file: File) => {
+    try {
+      const raw = JSON.parse(await file.text());
+      if (!window.confirm('Restore this backup? Current data on this device will be overwritten.')) return;
+      const res = importSnapshot(window.localStorage, raw);
+      if (res.ok) {
+        setMsg(`Restored ${res.restored} records — reloading…`);
+        setTimeout(() => window.location.reload(), 900);
+      } else {
+        const why: Record<string, string> = {
+          'not-osynlearn': 'That file is not an OsynLearn backup.',
+          'newer-version': 'Backup was made by a newer app version — update first.',
+          'too-large': 'Backup exceeds the on-device storage budget.',
+          empty: 'Backup contains no records.',
+          malformed: 'File is damaged — nothing was changed.',
+        };
+        setMsg(why[res.reason] ?? 'Import failed — nothing was changed.');
+      }
+    } catch {
+      setMsg('That file is not valid JSON — nothing was changed.');
+    }
+  };
+
+  return (
+    <div>
+      <SectionTitle title="Backup & restore" hint="your data, one readable JSON file — survives lost phones" />
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Button variant="secondary" icon={<Download className="h-4 w-4" />} onClick={doExport}>Export backup</Button>
+        <Button variant="ghost" icon={<Upload className="h-4 w-4" />} onClick={() => fileRef.current?.click()}>Restore from file</Button>
+        <input ref={fileRef} type="file" accept="application/json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void doImport(f); e.target.value = ''; }} />
+      </div>
+      {msg && <p className="mt-2 text-[11px] font-bold text-muted" role="status">{msg}</p>}
+    </div>
   );
 }

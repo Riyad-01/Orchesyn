@@ -112,3 +112,42 @@ export async function runParityCheck(sessions: Session[], dailyGoalMin: number):
     return null;
   }
 }
+
+/* ------------------------------------------------------------------ *
+ * Promotion criteria (U3, codified — SYSTEM-DESIGN.md v2)
+ * ------------------------------------------------------------------ */
+
+export const PROMOTION_MIN_GREEN = 5;
+
+export interface PromotionVerdict {
+  ready: boolean;
+  greenRuns: number;
+  needed: number;
+  reason: string;
+}
+
+/**
+ * The ledger earns reads only by evidence: the last PROMOTION_MIN_GREEN
+ * parity reports must all be comparable AND green on both streak and
+ * minutes. One red report resets the clock. A human still flips the flag —
+ * this verdict just makes "when" a fact instead of a feeling.
+ */
+export function promotionVerdict(history: ParityReport[]): PromotionVerdict {
+  let green = 0;
+  for (const r of history) { // history is newest-first
+    if (r.streakParity === true && r.minutesParity) green += 1;
+    else break;
+  }
+  if (history.length === 0) return { ready: false, greenRuns: 0, needed: PROMOTION_MIN_GREEN, reason: 'No parity reports yet — they accrue one per boot-day.' };
+  const latest = history[0];
+  if (latest.streakParity === false || !latest.minutesParity) {
+    return { ready: false, greenRuns: 0, needed: PROMOTION_MIN_GREEN, reason: 'Latest report diverged — investigate before promotion.' };
+  }
+  if (latest.streakParity === null) {
+    return { ready: false, greenRuns: green, needed: PROMOTION_MIN_GREEN, reason: `Coverage still building (${latest.coverageDays}d) — not yet comparable.` };
+  }
+  if (green >= PROMOTION_MIN_GREEN) {
+    return { ready: true, greenRuns: green, needed: PROMOTION_MIN_GREEN, reason: `${green} consecutive green reports — the folds have earned reads.` };
+  }
+  return { ready: false, greenRuns: green, needed: PROMOTION_MIN_GREEN, reason: `${green}/${PROMOTION_MIN_GREEN} consecutive green reports.` };
+}
