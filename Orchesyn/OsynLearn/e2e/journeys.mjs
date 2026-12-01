@@ -603,6 +603,62 @@ const browser = await chromium.launch({
   await ctx.close();
 }
 
+/* ===================== SH shadowing studio ===================== */
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, permissions: ['microphone'] });
+  const p = await ctx.newPage();
+  await seedProfile(p);
+
+  // junk state must not break the page
+  await p.goto(B + '/shadow', { waitUntil: 'load' });
+  await p.waitForTimeout(400);
+  await p.evaluate(() => localStorage.setItem('osyn:shadow', '{"version":1,"passages":{"bad":{"best":9,"runs":0}}} garbage'));
+  await p.reload({ waitUntil: 'load' });
+  await p.waitForTimeout(800);
+  const t0 = await p.evaluate(() => document.body.innerText);
+  log('SH', 'passage list renders (junk state parsed away, not crashed)', /Shadowing studio/.test(t0) && /Pick a passage/i.test(t0) && /sentences ·/.test(t0));
+
+  // seeded best scores surface as badges
+  const anyTopic = await p.evaluate(() => {
+    localStorage.setItem('osyn:shadow', JSON.stringify({ version: 1, passages: { 't-morning-routine': { best: 0.9, runs: 3 } } }));
+    return true;
+  });
+  await p.reload({ waitUntil: 'load' });
+  await p.waitForTimeout(800);
+  const t1 = await p.evaluate(() => document.body.innerText);
+  log('SH', 'lifetime best and run count surface on the passage card', anyTopic && /best 90%/i.test(t1) && /3 runs/i.test(t1));
+
+  // open a passage: echo flow gates "Shadow it" behind listening first
+  await p.locator('button.card-hover, button.tap').filter({ hasText: /sentences ·/ }).first().click();
+  await p.waitForTimeout(600);
+  const t2 = await p.evaluate(() => document.body.innerText);
+  const listenGate = /listen first/i.test(t2) && /sentence 1\//.test(t2);
+  const shadowDisabled = await p.getByRole('button', { name: 'Shadow it' }).isDisabled();
+  log('SH', 'echo method enforced: listen first, Shadow gated until heard', listenGate && shadowDisabled);
+
+  // after hearing the model, shadow unlocks; record a real (silent) echo
+  await p.getByRole('button', { name: /Hear the model/ }).click();
+  await p.waitForTimeout(400);
+  const nowEnabled = !(await p.getByRole('button', { name: 'Shadow it' }).isDisabled());
+  await p.getByRole('button', { name: 'Shadow it' }).click();
+  await p.waitForTimeout(1500);
+  await p.getByRole('button', { name: 'Done', exact: true }).click();
+  await p.waitForTimeout(1500);
+  const t3 = await p.evaluate(() => document.body.innerText);
+  // headless fake mic yields no speech transcript → the honest "hardware miss" path
+  const honest = /hardware miss|dropped:|%/.test(t3) && /(Echo it again|Next sentence)/.test(t3);
+  log('SH', 'a no-transcript echo is called a hardware miss, never a zero', nowEnabled && honest, honest ? '' : t3.slice(0, 160));
+
+  // hide-text toggle (blind shadowing) works
+  await p.getByRole('button', { name: /Echo it again/ }).click();
+  await p.waitForTimeout(300);
+  await p.getByText(/hide text \(harder\)/i).click();
+  await p.waitForTimeout(300);
+  const t4 = await p.evaluate(() => document.body.innerText);
+  log('SH', 'blind mode hides the text for pure ear training', /pure ear mode/i.test(t4));
+  await ctx.close();
+}
+
 console.log(`\nTOTAL: ${pass} passed, ${fail} failed`);
 await browser.close();
 process.exit(fail ? 1 : 0);

@@ -52,7 +52,7 @@ a journey if it adds a route, bundle-budget check, and a browser proof.
 
 ## New master option list (next rounds)
 - **#9 centre dashboard v2** — STILL BLOCKED on Supabase creds.
-- **#11 Shadowing studio** — model answer read by TTS, learner shadows it, overlap/pace alignment score. Builds on sample answers already in topics.ts.
+- **#11 Shadowing studio** — model answer read by TTS, learner shadows it, overlap/pace alignment score. Builds on sample answers already in topics.ts. — **SHIPPED**
 - **#12 Pronunciation passport** — **SHIPPED**: /passport fuses Sound Lab perception stats with report pronunciationFlags; stamp per mastered family; honest focus picker (production evidence > weakest trained > untouched > all-stamped).
 - **#13 Listening lab** — dictation + gap-fill generated from existing model answers via speechSynthesis; receptive skill with zero new content cost.
 - **#14 Weekly digest export** — one-tap PDF/image of the week: band trend, streaks, duels won, diary pace delta. Share-card pipeline already exists.
@@ -64,3 +64,11 @@ a journey if it adds a route, bundle-budget check, and a browser proof.
 - Personal hit list: deduped flagged words, worst-first, unmapped words stay visible (evidence never silently dropped).
 - Wired: practise hub card, Sound Lab back-link (closed loop), SW v15 precaches /passport.
 - 8 unit tests + 5-check PP journey block (58/58 total).
+
+## Round log — shadowing studio (#11)
+- `/shadow`: Kadota echo method over the band-7 sampleAnswers every topic already ships (zero new content cost, unit-verified for all topics).
+- Flow: listen (TTS 0.95 rate, gated — can't shadow what you haven't heard) → echo into the mic → verbatim coverage score with the dropped words named → next sentence → run summary.
+- Honesty: insertions/fillers never hurt (coverage over target only, multiset); no-transcript rounds are "a hardware miss, not a language one" (null, excluded from average); best scores only rise; junk state parses to empty.
+- Blind mode: hide-text toggle for pure ear training. No-TTS and no-mic browsers get honest blocks.
+- Key 'osyn:shadow' {version:1, passages:{[topicId]:{best,runs}}}; SW v16 precaches /shadow; practise hub card.
+- 14 unit tests + 5-check SH journey (63/63 total).
