@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { BookOpen, FileText, Mic } from 'lucide-react';
+import { AlarmClock, BookOpen, FileText, Mic } from 'lucide-react';
 import { useApp } from '@/lib/store/app';
 import { useT } from '@/lib/i18n/use-t';
 
@@ -16,6 +16,13 @@ export default function MocksPage() {
   const sec = profile?.targetSections ?? {};
 
   const cards = [
+    {
+      href: '/exam',
+      icon: AlarmClock,
+      title: 'Exam-day Simulator',
+      blurb: "Today's paper on a strict examiner clock — no pauses, no retries — with a printable practice certificate.",
+      status: 'strict timing',
+    },
     {
       href: '/ielts',
       icon: BookOpen,

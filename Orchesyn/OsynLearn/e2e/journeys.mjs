@@ -303,6 +303,57 @@ const browser = await chromium.launch({
   await c3.close();
 }
 
+/* ===================== EX exam-day simulator (strict clock) ===================== */
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, permissions: ['microphone'] });
+  const p = await ctx.newPage();
+  await seedProfile(p);
+  await p.goto(B + '/exam', { waitUntil: 'load' });
+  await p.waitForTimeout(900);
+  const intro = await p.evaluate(() => document.body.innerText);
+  log('EX', 'intro states the strict contract (never pauses, no retry) + today\'s paper', /Exam-day Simulator/.test(intro) && /clock never pauses/i.test(intro) && /cannot retry/i.test(intro) && /Today's paper/i.test(intro));
+  await p.getByRole('button', { name: 'Begin the exam' }).click();
+
+  const finishAnswer = async () => {
+    const btn = p.getByRole('button', { name: /finished my answer/i });
+    await btn.waitFor({ state: 'visible', timeout: 20_000 });
+    for (let i = 0; i < 40; i++) {
+      if (await btn.isEnabled().catch(() => false)) break;
+      await p.waitForTimeout(500);
+    }
+    await btn.click();
+    await p.waitForTimeout(700);
+  };
+
+  // Part 1: four answers; the early-finish button must stay locked for the first seconds
+  const early = p.getByRole('button', { name: /finished my answer/i });
+  await early.waitFor({ state: 'visible', timeout: 20_000 });
+  const lockedAtStart = !(await early.isEnabled());
+  log('EX', 'early-finish is locked until the minimum speaking time (no 2-second outs)', lockedAtStart);
+  for (let i = 0; i < 4; i++) await finishAnswer();
+
+  await p.waitForTimeout(600);
+  const prepTxt = await p.evaluate(() => document.body.innerText);
+  log('EX', 'Part 2 prep runs on the examiner clock with NO skip button', /speaking starts automatically/i.test(prepTxt) && /cue card/i.test(prepTxt) && !/Skip preparation/i.test(prepTxt));
+
+  // the 60s prep cannot be skipped — the strict clock IS the feature, so wait it out
+  const handedOver = await early.waitFor({ state: 'visible', timeout: 80_000 }).then(() => true).catch(() => false);
+  log('EX', 'prep hands over to the 2-minute long turn by itself (no tap)', handedOver);
+  await finishAnswer(); // long turn
+  for (let i = 0; i < 3; i++) await finishAnswer(); // Part 3
+
+  await p.waitForTimeout(4000);
+  const done = await p.evaluate(() => document.body.innerText);
+  log('EX', 'sitting ends with a band + verifiable certificate id + honest disclaimer', /exam-day result/i.test(done) && /Certificate OSYN-/.test(done) && /Not an official IELTS result/i.test(done));
+  const img = await p.locator('img[alt^="Practice certificate"]').getAttribute('src').catch(() => null);
+  log('EX', 'certificate is rendered on-device as a PNG', !!img && img.startsWith('data:image/png'));
+  const dl = p.waitForEvent('download', { timeout: 10_000 }).catch(() => null);
+  await p.getByRole('button', { name: /Download PNG/ }).click();
+  const d = await dl;
+  log('EX', 'certificate downloads as a PNG file', !!d && /^osynlearn-certificate-OSYN-.+\.png$/.test(d.suggestedFilename()), d?.suggestedFilename() ?? 'no download');
+  await ctx.close();
+}
+
 console.log(`\nTOTAL: ${pass} passed, ${fail} failed`);
 await browser.close();
 process.exit(fail ? 1 : 0);
