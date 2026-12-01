@@ -65,3 +65,15 @@ casual register, concession, speculation) as config-as-data.
 - "Examiner" claims (detection of memorised answers, repeat requests allowed)
   are publicly documented test rules, consistent with the existing `exam`
   category's policy.
+
+## Addendum — Sound Lab method (2026-09, same round family)
+HVPT (High Variability Phonetic Training): identification training on real
+words with immediate feedback; variability in talkers/rate/context is what
+makes learning generalise; perception training transfers to production and
+retention is long-lasting. Meta-analytic effect g = 0.77, strongest for
+consonant contrasts — which is exactly the Bengali confusion map.
+Sources: benjamins.com/catalog/jslp.17038.tho (Thomson 2018 synthesis of 32
+studies); Mahdi & Mohsen 2024 meta-analysis via researchgate.net/377330041.
+→ Shipped as /sound-lab: 6-round identification drills per family with
+alternating voices, rate jitter and word-vs-sentence carriers; feedback is
+immediate; production follows perception; mastery = 10+ attempts at 80%.

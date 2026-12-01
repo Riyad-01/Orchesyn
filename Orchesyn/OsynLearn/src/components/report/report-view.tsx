@@ -545,8 +545,11 @@ export function FixOneThingCard({ report }: { report: FeedbackReport }) {
         </p>
         <h3 className="mt-1.5 text-sm font-extrabold leading-snug text-ink">{tip.title}</h3>
         <p className="mt-1.5 text-xs leading-relaxed text-muted">{tip.body}</p>
-        <Link href="/better-know" className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold text-brand hover:underline">
-          More like this in the deck <ArrowRight className="h-3 w-3" />
+        <Link
+          href={focus === 'pronunciation' ? '/sound-lab' : '/better-know'}
+          className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold text-brand hover:underline"
+        >
+          {focus === 'pronunciation' ? 'Train this in the Sound Lab' : 'More like this in the deck'} <ArrowRight className="h-3 w-3" />
         </Link>
       </div>
     </Card>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { Check, Volume2 } from 'lucide-react';
 import { Card, SectionTitle } from '@/components/ui';
 import { BETTER_KNOW_TIPS, TIP_CATEGORIES, tipOfTheDay, type TipCategory } from '@/lib/data/better-know';
@@ -90,6 +91,18 @@ export default function BetterKnowPage() {
             </FilterChip>
           ))}
         </div>
+
+        {filter === 'pron' ? (
+          <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-brand/30 bg-brand/5 p-4">
+            <div>
+              <p className="text-sm font-extrabold text-ink">Train these sounds with your ears</p>
+              <p className="mt-0.5 text-xs text-muted">The Sound Lab drills every pair below — hear it, pick it, master it.</p>
+            </div>
+            <Link href="/sound-lab" className="tap inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl bg-brand px-4 text-xs font-extrabold text-white">
+              Open Sound Lab
+            </Link>
+          </div>
+        ) : null}
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           {tips.map((t) => {
