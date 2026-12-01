@@ -354,6 +354,73 @@ const browser = await chromium.launch({
   await ctx.close();
 }
 
+/* ===================== SL sound lab (HVPT drills) ===================== */
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, permissions: ['microphone'] });
+  const p = await ctx.newPage();
+  await seedProfile(p);
+  await p.goto(B + '/sound-lab', { waitUntil: 'load' });
+  await p.waitForTimeout(900);
+  const t = await p.evaluate(() => document.body.innerText);
+  log('SL', 'sound lab lists the Bengali confusion families with a train-next pick', /Sound Lab/.test(t) && /v vs b/.test(t) && /sheep\/ship|ee vs i/.test(t) && /train next/i.test(t));
+
+  await p.getByRole('button', { name: 'Train' }).first().click();
+  await p.waitForTimeout(800);
+  const d = await p.evaluate(() => document.body.innerText);
+  log('SL', 'drill starts: round counter + replay + two word choices', /round 1 of 6/.test(d) && /which one did you hear/i.test(d));
+
+  let feedbackSeen = false;
+  for (let i = 0; i < 6; i++) {
+    await p.locator('.grid.grid-cols-2 button').first().click();
+    await p.waitForTimeout(300);
+    const fb = await p.evaluate(() => document.body.innerText);
+    if (/Correct — your ear caught it|It was "/.test(fb)) feedbackSeen = true;
+    await p.getByRole('button', { name: /Next round|Finish listening/ }).click();
+    await p.waitForTimeout(400);
+  }
+  log('SL', 'six identification rounds give immediate feedback (HVPT loop)', feedbackSeen);
+
+  const prod = await p.evaluate(() => document.body.innerText);
+  log('SL', 'production step follows perception, with an honest skip', /Now say them/.test(prod) && /Skip — listening already counts/.test(prod));
+  await p.getByRole('button', { name: /Skip — listening already counts/ }).click();
+  await p.waitForTimeout(500);
+  const sum = await p.evaluate(() => document.body.innerText);
+  const saved = await p.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem('osyn:sound-lab') ?? '{}');
+    return s.answers ? Object.values(s.answers).reduce((a, x) => a + x.n, 0) : 0;
+  });
+  log('SL', 'summary shows the score and mastery persists on-device', /drill complete/i.test(sum) && /\/6/.test(sum) && saved >= 6, `attempts saved: ${saved}`);
+
+  // deck → lab CTA
+  await p.goto(B + '/better-know', { waitUntil: 'load' });
+  await p.waitForTimeout(800);
+  await p.getByRole('button', { name: /Sound clinic/ }).click();
+  await p.waitForTimeout(300);
+  const cta = await p.evaluate(() => document.body.innerText);
+  log('SL', 'Sound clinic tab offers the Sound Lab', /Open Sound Lab/.test(cta));
+  await ctx.close();
+}
+
+/* ===================== OF offline practice (banner honesty) ===================== */
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  await seedProfile(p);
+  await p.goto(B + '/home', { waitUntil: 'load' });
+  await p.waitForTimeout(900);
+  await ctx.setOffline(true);
+  await p.waitForTimeout(600);
+  const t = await p.evaluate(() => document.body.innerText);
+  log('OF', 'going offline shows the practice-still-works banner with honest limits', /You're offline — practice still works/.test(t) && /resume when you reconnect/i.test(t));
+  const h1 = await p.locator('h1').first().isVisible();
+  log('OF', 'the app keeps rendering offline (local-first)', h1);
+  await ctx.setOffline(false);
+  await p.waitForTimeout(600);
+  const t2 = await p.evaluate(() => document.body.innerText);
+  log('OF', 'banner clears when the connection returns', !/You're offline — practice still works/.test(t2));
+  await ctx.close();
+}
+
 console.log(`\nTOTAL: ${pass} passed, ${fail} failed`);
 await browser.close();
 process.exit(fail ? 1 : 0);

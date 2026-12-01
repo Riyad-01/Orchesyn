@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { OfflineBanner } from '@/components/layout/offline-banner';
 import { usePathname } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import {
@@ -187,6 +188,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
+        <OfflineBanner />
         <main id="main" className="mx-auto w-full min-w-0 max-w-5xl flex-1 px-4 pb-28 pt-5 sm:px-6 md:pb-10 md:pt-8">
           {children}
         </main>
