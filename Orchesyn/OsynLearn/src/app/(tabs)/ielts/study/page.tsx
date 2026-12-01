@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, BrainCircuit, CalendarRange, Flame, RotateCcw, Volume2 } from 'lucide-react';
 import { speak } from '@/lib/speech/tts';
 import { VOCAB } from '@/lib/data/ielts-vocab';
@@ -111,6 +111,9 @@ function WordBank() {
   const [cards, setCards] = useState<SrsCard[]>([]);
   const [idx, setIdx] = useState(0);
   const [shown, setShown] = useState(false);
+  const shownRef = useRef(false);
+  useEffect(() => { shownRef.current = shown; }, [shown]);
+  const gradeRef = useRef<(g: 'again' | 'good' | 'easy') => void>(() => {});
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
@@ -128,6 +131,21 @@ function WordBank() {
   const item = VOCAB.find((v) => v.id === card?.id);
   const totalReps = streakOf(cards);
 
+  /* keyboard-first review: Space reveals, 1/2/3 grade — desktop flow state */
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
+      if (e.key === ' ' && !shownRef.current) { e.preventDefault(); setShown(true); return; }
+      if (!shownRef.current) return;
+      if (e.key === '1') gradeRef.current('again');
+      else if (e.key === '2') gradeRef.current('good');
+      else if (e.key === '3') gradeRef.current('easy');
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   const grade = (g: 'again' | 'good' | 'easy') => {
     if (!card) return;
     const now = Date.now();
@@ -138,6 +156,7 @@ function WordBank() {
     setIdx((i) => i + 1);
     setTick((t) => t + 1);
   };
+  gradeRef.current = grade;
 
   if (!item || !card) {
     return <Card className="p-6 text-sm text-muted">Loading your Word Bank…</Card>;
@@ -166,7 +185,7 @@ function WordBank() {
 
         {!shown ? (
           <Button className="mt-5" onClick={() => setShown(true)}>
-            Show meaning
+            Show meaning <kbd className="ml-1.5 hidden rounded border border-line bg-surface2 px-1.5 py-0.5 text-[10px] font-bold text-faint sm:inline">space</kbd>
           </Button>
         ) : (
           <div className="mt-4 space-y-3">
@@ -174,13 +193,13 @@ function WordBank() {
             <p className="mx-auto max-w-md rounded-xl bg-surface2 p-3 text-xs italic leading-relaxed text-muted">“{item.example}”</p>
             <div className="flex justify-center gap-2 pt-1">
               <Button variant="ghost" className="border-bad/40 text-bad" onClick={() => grade('again')}>
-                <RotateCcw className="h-4 w-4" /> Still learning
+                <RotateCcw className="h-4 w-4" /> Still learning <kbd className="hidden rounded border border-line bg-surface2 px-1 text-[10px] text-faint sm:inline">1</kbd>
               </Button>
               <Button className="border-good/40 bg-good/15 text-good hover:bg-good/25" onClick={() => grade('good')}>
-                Knew it
+                Knew it <kbd className="hidden rounded border border-line bg-surface2 px-1 text-[10px] text-faint sm:inline">2</kbd>
               </Button>
               <Button variant="ghost" className="border-brand/40 text-brand" onClick={() => grade('easy')}>
-                Too easy
+                Too easy <kbd className="hidden rounded border border-line bg-surface2 px-1 text-[10px] text-faint sm:inline">3</kbd>
               </Button>
             </div>
             <p className="text-[11px] text-faint">“Still learning” returns in 10 min and mature words keep half their spacing. “Knew it” grows spacing by the word's own ease. “Too easy” accelerates it — the deck adapts per word.</p>
