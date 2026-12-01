@@ -555,6 +555,54 @@ const browser = await chromium.launch({
   await ctx.close();
 }
 
+/* ===================== PP pronunciation passport ===================== */
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  await seedProfile(p);
+
+  // empty state: honest "starting point", zero stamps, no fake diagnosis
+  await p.goto(B + '/passport', { waitUntil: 'load' });
+  await p.waitForTimeout(1200);
+  const t0 = await p.evaluate(() => document.body.innerText);
+  log('PP', 'empty passport admits it has no data instead of diagnosing', /0\/11 stamped/i.test(t0) && /not a diagnosis/i.test(t0) && /No flagged words yet/i.test(t0));
+
+  // seed sound-lab mastery for one family (vb: 12 attempts, 11 correct on one pair)
+  await p.evaluate(() => {
+    const answers = {};
+    answers['vb-vote'] = { n: 12, c: 11 };
+    localStorage.setItem('osyn:sound-lab', JSON.stringify({ version: 1, answers }));
+  });
+  await p.reload({ waitUntil: 'load' });
+  await p.waitForTimeout(1200);
+  const t1 = await p.evaluate(() => document.body.innerText);
+  log('PP', 'Sound Lab mastery earns a stamp on the contrast map', /1\/11 stamped/i.test(t1));
+
+  // production evidence: a typed session mentioning pair words may or may not
+  // flag (typed sessions carry no audio), so instead verify the focus logic
+  // picks a weak trained family over untouched ones
+  await p.evaluate(() => {
+    const answers = {
+      'vb-vote': { n: 12, c: 11 }, // mastered
+      'thd-they': { n: 8, c: 3 },   // weak: 37%
+    };
+    localStorage.setItem('osyn:sound-lab', JSON.stringify({ version: 1, answers }));
+  });
+  await p.reload({ waitUntil: 'load' });
+  await p.waitForTimeout(1200);
+  const t2 = await p.evaluate(() => document.body.innerText);
+  log('PP', "today's focus targets the weakest trained contrast with the evidence named", /weakest trained contrast/i.test(t2) && /today's focus/i.test(t2));
+
+  // deep links out: sound lab CTA present, and sound lab links back
+  const hasCta = await p.locator('a[href="/sound-lab"]').count();
+  log('PP', 'passport routes into the Sound Lab for training', hasCta > 0);
+  await p.goto(B + '/sound-lab', { waitUntil: 'load' });
+  await p.waitForTimeout(800);
+  const back = await p.locator('a[href="/passport"]').count();
+  log('PP', 'Sound Lab links back to the passport (closed loop)', back > 0);
+  await ctx.close();
+}
+
 console.log(`\nTOTAL: ${pass} passed, ${fail} failed`);
 await browser.close();
 process.exit(fail ? 1 : 0);

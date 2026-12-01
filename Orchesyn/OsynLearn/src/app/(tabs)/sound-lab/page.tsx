@@ -120,6 +120,9 @@ export default function SoundLabPage() {
             Ear training for the exact sounds Bengali speakers mix up. Hear a word, pick what you heard, get instant feedback —
             the research-proven way to rebuild a contrast your ear currently skips.
           </p>
+          <Link href="/passport" className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-brand hover:underline">
+            See your pronunciation passport <ArrowRight className="h-3 w-3" />
+          </Link>
         </header>
 
         {!tts ? (

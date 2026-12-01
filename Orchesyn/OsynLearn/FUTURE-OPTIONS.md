@@ -53,7 +53,14 @@ a journey if it adds a route, bundle-budget check, and a browser proof.
 ## New master option list (next rounds)
 - **#9 centre dashboard v2** — STILL BLOCKED on Supabase creds.
 - **#11 Shadowing studio** — model answer read by TTS, learner shadows it, overlap/pace alignment score. Builds on sample answers already in topics.ts.
-- **#12 Pronunciation passport** — one per-phoneme mastery map aggregating Sound Lab attempts + report drill words; the single page that answers "what should my mouth practise today?".
+- **#12 Pronunciation passport** — **SHIPPED**: /passport fuses Sound Lab perception stats with report pronunciationFlags; stamp per mastered family; honest focus picker (production evidence > weakest trained > untouched > all-stamped).
 - **#13 Listening lab** — dictation + gap-fill generated from existing model answers via speechSynthesis; receptive skill with zero new content cost.
 - **#14 Weekly digest export** — one-tap PDF/image of the week: band trend, streaks, duels won, diary pace delta. Share-card pipeline already exists.
 - **#15 Cue-card roulette** — IELTS Part 2 rapid-fire mode with 60s prep ritual and "banked" cue cards; reuses exam simulator timing core.
+
+## Round log — pronunciation passport (#12)
+- `/passport`: contrast map of all 11 families — perception accuracy bars (Sound Lab state), production evidence chips (words flagged in last 15 reports), mastery stamps (same ≥10/≥80% gate as Sound Lab, never gifted).
+- Focus picker priority: real-speech-flagged family > weakest trained (≥4 attempts, no one-tap condemnation) > untouched (admits "not a diagnosis" when zero data) > all-stamped celebration.
+- Personal hit list: deduped flagged words, worst-first, unmapped words stay visible (evidence never silently dropped).
+- Wired: practise hub card, Sound Lab back-link (closed loop), SW v15 precaches /passport.
+- 8 unit tests + 5-check PP journey block (58/58 total).
