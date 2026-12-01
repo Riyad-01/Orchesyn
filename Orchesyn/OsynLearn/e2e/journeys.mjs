@@ -776,6 +776,54 @@ const browser = await chromium.launch({
   await ctx.close();
 }
 
+/* ===================== RL cue-card roulette ===================== */
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  await seedProfile(p);
+
+  // junk state safe; wheel renders
+  await p.goto(B + '/roulette', { waitUntil: 'load' });
+  await p.waitForTimeout(400);
+  await p.evaluate(() => localStorage.setItem('osyn:roulette', '!!not json'));
+  await p.reload({ waitUntil: 'load' });
+  await p.waitForTimeout(700);
+  const t0 = await p.evaluate(() => document.body.innerText);
+  log('RL', 'the wheel renders with junk state parsed away', /Cue-card roulette/.test(t0) && /Spin the wheel/.test(t0) && /0\/20 banked/i.test(t0));
+
+  // spin reveals a 4-bullet card with exam framing
+  await p.getByRole('button', { name: 'Spin the wheel' }).click();
+  await p.waitForTimeout(500);
+  const t1 = await p.evaluate(() => document.body.innerText);
+  const bullets = await p.locator('li').count();
+  log('RL', 'a spin deals a real cue card: 4 bullets + exam timing CTA', /your card ·/i.test(t1) && bullets >= 4 && /1 min prep, 2 min talk/.test(t1));
+
+  // burn works once, then refuses with the honest line
+  const q1 = await p.locator('h2').first().innerText();
+  await p.getByRole('button', { name: /Burn it/ }).click();
+  await p.waitForTimeout(500);
+  const q2 = await p.locator('h2').first().innerText();
+  const t2 = await p.evaluate(() => document.body.innerText);
+  log('RL', 'one burn a day: card swapped once, then the exam truth shows', q1 !== q2 && /burn used — the real exam has zero/i.test(t2));
+
+  // speak the card via typed fallback → banked with a band
+  await p.getByRole('button', { name: /Start the clock/ }).click();
+  await p.waitForTimeout(800);
+  await p.getByRole('button', { name: /No mic\? Type it instead/ }).click();
+  await p.locator('textarea').fill('I would like to talk about something genuinely close to my heart. It began several years ago when I was still at school, and over time it has become a central part of how I organise my week. The people around me noticed the change as well, because I became calmer and considerably more disciplined. Looking back, I believe it taught me patience, consistency, and the quiet confidence that comes from doing a small thing well every single day.');
+  await p.getByRole('button', { name: /Analyse my answer/ }).click();
+  await p.waitForTimeout(6000);
+  const t3 = await p.evaluate(() => document.body.innerText);
+  const banked = /Band \d\.\d banked/i.test(t3) && /Spin again/.test(t3) && /The board/i.test(t3);
+  const stateNow = await p.evaluate(() => JSON.parse(localStorage.getItem('osyn:roulette') ?? '{}'));
+  const stored = stateNow?.done && Object.keys(stateNow.done).length === 1;
+  log('RL', 'the long turn banks a band and lands on the board', banked && stored, banked ? JSON.stringify(stateNow?.done ?? {}) : t3.slice(0, 160));
+
+  // stays in the arena, report one tap away
+  log('RL', 'roulette keeps you at the wheel with feedback linked', p.url().includes('/roulette') && /Full feedback/.test(t3));
+  await ctx.close();
+}
+
 console.log(`\nTOTAL: ${pass} passed, ${fail} failed`);
 await browser.close();
 process.exit(fail ? 1 : 0);

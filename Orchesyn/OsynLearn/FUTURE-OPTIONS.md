@@ -56,7 +56,7 @@ a journey if it adds a route, bundle-budget check, and a browser proof.
 - **#12 Pronunciation passport** — **SHIPPED**: /passport fuses Sound Lab perception stats with report pronunciationFlags; stamp per mastered family; honest focus picker (production evidence > weakest trained > untouched > all-stamped).
 - **#13 Listening lab** — dictation + gap-fill generated from existing model answers via speechSynthesis; receptive skill with zero new content cost. — **SHIPPED**
 - **#14 Weekly digest export** — one-tap PDF/image of the week: band trend, streaks, duels won, diary pace delta. Share-card pipeline already exists. — **SHIPPED**
-- **#15 Cue-card roulette** — IELTS Part 2 rapid-fire mode with 60s prep ritual and "banked" cue cards; reuses exam simulator timing core.
+- **#15 Cue-card roulette** — IELTS Part 2 rapid-fire mode with 60s prep ritual and "banked" cue cards; reuses exam simulator timing core. — **SHIPPED**
 
 ## Round log — pronunciation passport (#12)
 - `/passport`: contrast map of all 11 families — perception accuracy bars (Sound Lab state), production evidence chips (words flagged in last 15 reports), mastery stamps (same ≥10/≥80% gate as Sound Lab, never gifted).
@@ -87,3 +87,13 @@ a journey if it adds a route, bundle-budget check, and a browser proof.
 - Headline branches strictly earned by data (delta ≥0.5 > 6/7 days > 60+ min > avg band > session count).
 - Wired: /progress header link; SW v18 precaches /digest.
 - 9 unit tests + 5-check WD journey (73/73 total).
+
+## Round log — cue-card roulette (#15)
+- `/roulette`: 20-card Part 2 wheel (6 mock-bank cards + 14 new in src/lib/roulette/cards.ts, all QC-tested: 4 bullets, 60s prep / 120s speak).
+- Spin prefers un-banked cards (seeded lcg with warm-up); once all banked, whole wheel returns for band-chasing.
+- One burn/day ("the real exam has zero") — tracked per calendar day, honest refusal copy when spent.
+- Long turn runs through SessionFlow (mode ielts-part2, stayOnSaved) → band banked; bands only rise; board lists best per card; coverage badge done/total + avg.
+- Key 'osyn:roulette' {version:1, done:{id:{band,at}}, burn:{day,used}, spins}; junk parses empty.
+- SW v19 precaches /roulette; practise hub card; 7 unit tests + 5-check RL journey (78/78 total).
+
+**Master list status: #11, #12, #13, #14, #15 ALL SHIPPED. Remaining: #9 centre dashboard v2 (Supabase-gated).**
