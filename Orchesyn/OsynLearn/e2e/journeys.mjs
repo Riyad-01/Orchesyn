@@ -659,6 +659,78 @@ const browser = await chromium.launch({
   await ctx.close();
 }
 
+/* ===================== LL listening lab ===================== */
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  await seedProfile(p);
+
+  // junk state safe + seeded bests surface
+  await p.goto(B + '/listen', { waitUntil: 'load' });
+  await p.waitForTimeout(400);
+  await p.evaluate(() => localStorage.setItem('osyn:listen', 'garbage{{'));
+  await p.reload({ waitUntil: 'load' });
+  await p.waitForTimeout(700);
+  const t0 = await p.evaluate(() => document.body.innerText);
+  log('LL', 'lab renders both modes (junk state parsed away)', /Listening lab/.test(t0) && /Dictation/.test(t0) && /Gap-fill/.test(t0));
+
+  await p.evaluate(() => localStorage.setItem('osyn:listen', JSON.stringify({ version: 1, modes: { dictation: { runs: 4, best: 0.92 }, gaps: { runs: 0, best: 0 } } })));
+  await p.reload({ waitUntil: 'load' });
+  await p.waitForTimeout(700);
+  const t1 = await p.evaluate(() => document.body.innerText);
+  log('LL', 'lifetime best surfaces on the mode card', /best 92%/i.test(t1) && /4 runs/i.test(t1));
+
+  // dictation: check gated behind playing; wrong answer gets honest diff
+  await p.getByRole('button', { name: 'Start a run' }).first().click();
+  await p.waitForTimeout(600);
+  const gated = await p.getByRole('button', { name: 'Check it' }).isDisabled();
+  await p.getByRole('button', { name: 'Play the sentence' }).click();
+  await p.waitForTimeout(600);
+  await p.locator('textarea').fill('completely wrong words that nobody said here');
+  const stillGated = await p.getByRole('button', { name: 'Check it' }).isDisabled();
+  await p.getByRole('button', { name: 'Check it' }).click();
+  await p.waitForTimeout(500);
+  const t2 = await p.evaluate(() => document.body.innerText);
+  const honest = /word accuracy/.test(t2) && /missed:/.test(t2) && /heard that wasn't there:/.test(t2) && /“/.test(t2);
+  log('LL', 'dictation gates Check behind listening and names every miss', gated && !stillGated && honest, honest ? '' : t2.slice(0, 160));
+
+  // finish all 5 rounds → summary + state recorded
+  for (let i = 0; i < 5; i++) {
+    const nextBtn = p.getByRole('button', { name: 'Next', exact: true });
+    if (await nextBtn.count()) {
+      await nextBtn.click();
+      await p.waitForTimeout(400);
+    }
+    const play = p.getByRole('button', { name: 'Play the sentence' });
+    if (await play.count()) {
+      await play.click();
+      await p.waitForTimeout(300);
+      await p.locator('textarea').fill('wrong again');
+      await p.getByRole('button', { name: 'Check it' }).click();
+      await p.waitForTimeout(300);
+    }
+  }
+  const nextBtn2 = p.getByRole('button', { name: 'Next', exact: true });
+  if (await nextBtn2.count()) { await nextBtn2.click(); await p.waitForTimeout(500); }
+  const t3 = await p.evaluate(() => document.body.innerText);
+  const stateNow = await p.evaluate(() => JSON.parse(localStorage.getItem('osyn:listen') ?? '{}'));
+  log('LL', 'a full 5-sentence run completes and records the lifetime stat', /run complete/i.test(t3) && stateNow?.modes?.dictation?.runs === 5, JSON.stringify(stateNow?.modes?.dictation ?? null));
+
+  // gap-fill: 3 inputs, deterministic reveal with corrections
+  await p.getByRole('button', { name: 'Back to the lab' }).click();
+  await p.waitForTimeout(500);
+  await p.getByRole('button', { name: 'Start a run' }).nth(1).click();
+  await p.waitForTimeout(600);
+  const gapInputs = await p.locator('input[aria-label^="gap"]').count();
+  await p.getByRole('button', { name: 'Play the sentence' }).click();
+  await p.waitForTimeout(500);
+  await p.getByRole('button', { name: 'Check it' }).click();
+  await p.waitForTimeout(400);
+  const t4 = await p.evaluate(() => document.body.innerText);
+  log('LL', 'gap-fill shows 3 blanks and reveals corrections after check', gapInputs === 3 && /0\/3/.test(t4) && /→/.test(t4));
+  await ctx.close();
+}
+
 console.log(`\nTOTAL: ${pass} passed, ${fail} failed`);
 await browser.close();
 process.exit(fail ? 1 : 0);

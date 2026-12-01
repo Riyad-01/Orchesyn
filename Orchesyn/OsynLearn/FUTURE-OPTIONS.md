@@ -54,7 +54,7 @@ a journey if it adds a route, bundle-budget check, and a browser proof.
 - **#9 centre dashboard v2** — STILL BLOCKED on Supabase creds.
 - **#11 Shadowing studio** — model answer read by TTS, learner shadows it, overlap/pace alignment score. Builds on sample answers already in topics.ts. — **SHIPPED**
 - **#12 Pronunciation passport** — **SHIPPED**: /passport fuses Sound Lab perception stats with report pronunciationFlags; stamp per mastered family; honest focus picker (production evidence > weakest trained > untouched > all-stamped).
-- **#13 Listening lab** — dictation + gap-fill generated from existing model answers via speechSynthesis; receptive skill with zero new content cost.
+- **#13 Listening lab** — dictation + gap-fill generated from existing model answers via speechSynthesis; receptive skill with zero new content cost. — **SHIPPED**
 - **#14 Weekly digest export** — one-tap PDF/image of the week: band trend, streaks, duels won, diary pace delta. Share-card pipeline already exists.
 - **#15 Cue-card roulette** — IELTS Part 2 rapid-fire mode with 60s prep ritual and "banked" cue cards; reuses exam simulator timing core.
 
@@ -72,3 +72,11 @@ a journey if it adds a route, bundle-budget check, and a browser proof.
 - Blind mode: hide-text toggle for pure ear training. No-TTS and no-mic browsers get honest blocks.
 - Key 'osyn:shadow' {version:1, passages:{[topicId]:{best,runs}}}; SW v16 precaches /shadow; practise hub card.
 - 14 unit tests + 5-check SH journey (63/63 total).
+
+## Round log — listening lab (#13)
+- `/listen`: two modes over the band-7 sampleAnswers (zero new content; pool unit-verified >100 listenable sentences, 6–22 words each).
+- Dictation: type what you hear, scored by real word-level WER — missing AND invented words both cost; feedback names misses and "heard that wasn't there".
+- Gap-fill: 3 deterministic content-word blanks (same sentence+seed = same gaps, retry ≠ reshuffle); forgiving on case/punct/apostrophes, strict on the word.
+- Check gated behind actually playing the audio; replays unlimited but counted and shown.
+- Key 'osyn:listen' {version:1, modes:{dictation|gaps:{runs,best}}}; best only rises; junk parses to empty. No mic required.
+- SW v17 precaches /listen; practise hub card; 11 unit tests + 5-check LL journey (68/68 total).
