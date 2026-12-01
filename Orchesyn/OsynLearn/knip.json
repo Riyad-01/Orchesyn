@@ -1,0 +1,13 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": [
+    "src/app/**/{page,layout,error,loading,global-error,route,view}.{ts,tsx}",
+    "public/sw.js",
+    "e2e/journeys.mjs",
+    "scripts/*.mjs"
+  ],
+  "project": ["src/**", "scripts/**", "e2e/**"],
+  "ignoreDependencies": ["playwright"],
+  "ignoreExportsUsedInFile": true,
+  "rules": { "exports": "warn", "types": "warn" }
+}
