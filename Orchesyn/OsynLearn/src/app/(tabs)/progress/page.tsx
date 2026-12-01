@@ -91,6 +91,9 @@ export default function ProgressPage() {
       <header>
         <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">{t('progress.title')}</h1>
         <p className="mt-1 text-sm text-muted">{t('progress.sub')}</p>
+        <Link href="/digest" className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-brand hover:underline">
+          Your weekly digest — shareable card →
+        </Link>
       </header>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

@@ -731,6 +731,51 @@ const browser = await chromium.launch({
   await ctx.close();
 }
 
+/* ===================== WD weekly digest ===================== */
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  await seedProfile(p);
+
+  // empty week: honest, no card offered
+  await p.goto(B + '/digest', { waitUntil: 'load' });
+  await p.waitForTimeout(800);
+  const t0 = await p.evaluate(() => document.body.innerText);
+  log('WD', 'an empty week is admitted, card refuses to pretend', /quiet week/i.test(t0) && /won't pretend otherwise/i.test(t0) && /Not enough data/i.test(t0));
+
+  // seed 3 sessions this week + 3 last week → real trend
+  await p.evaluate(() => {
+    const mk = (daysAgo, band) => {
+      const d = new Date(Date.now() - daysAgo * 86400000).toISOString();
+      return {
+        id: 'sess_' + daysAgo, userId: 'guest', mode: 'impromptu', title: 'seeded', status: 'completed',
+        startedAt: d, finishedAt: d, spokenSec: 120, overall: 70, band, dimensionScores: {}, reportId: 'r' + daysAgo,
+      };
+    };
+    const sessions = [mk(1, 7.0), mk(2, 7.0), mk(3, 7.0), mk(8, 6.5), mk(9, 6.5), mk(10, 6.5)];
+    localStorage.setItem('stim:sessions:guest', JSON.stringify(sessions));
+  });
+  await p.reload({ waitUntil: 'load' });
+  await p.waitForTimeout(900);
+  const t1 = await p.evaluate(() => document.body.innerText);
+  log('WD', 'with 3+3 sessions the digest calls the trend with the delta', /Up 0\.5 bands/i.test(t1) && /avg band/i.test(t1) && /7\.0/.test(t1), /Up 0\.5/.test(t1) ? '' : t1.slice(0, 200));
+
+  // the share card actually renders to an image
+  await p.getByRole('button', { name: 'Make my card' }).click();
+  await p.waitForTimeout(2500);
+  const imgSrc = await p.locator('img[alt="Your weekly digest card"]').getAttribute('src').catch(() => null);
+  log('WD', 'the digest paints a real 1080×1350 card', !!imgSrc && imgSrc.startsWith('data:image'), imgSrc ? imgSrc.slice(0, 30) : 'none');
+  const t2 = await p.evaluate(() => document.body.innerText);
+  log('WD', 'share and download are both offered', /Share it/.test(t2) && /Download/.test(t2));
+
+  // progress page links here
+  await p.goto(B + '/progress', { waitUntil: 'load' });
+  await p.waitForTimeout(800);
+  const link = await p.locator('a[href="/digest"]').count();
+  log('WD', 'progress page routes to the digest', link > 0);
+  await ctx.close();
+}
+
 console.log(`\nTOTAL: ${pass} passed, ${fail} failed`);
 await browser.close();
 process.exit(fail ? 1 : 0);

@@ -55,7 +55,7 @@ a journey if it adds a route, bundle-budget check, and a browser proof.
 - **#11 Shadowing studio** — model answer read by TTS, learner shadows it, overlap/pace alignment score. Builds on sample answers already in topics.ts. — **SHIPPED**
 - **#12 Pronunciation passport** — **SHIPPED**: /passport fuses Sound Lab perception stats with report pronunciationFlags; stamp per mastered family; honest focus picker (production evidence > weakest trained > untouched > all-stamped).
 - **#13 Listening lab** — dictation + gap-fill generated from existing model answers via speechSynthesis; receptive skill with zero new content cost. — **SHIPPED**
-- **#14 Weekly digest export** — one-tap PDF/image of the week: band trend, streaks, duels won, diary pace delta. Share-card pipeline already exists.
+- **#14 Weekly digest export** — one-tap PDF/image of the week: band trend, streaks, duels won, diary pace delta. Share-card pipeline already exists. — **SHIPPED**
 - **#15 Cue-card roulette** — IELTS Part 2 rapid-fire mode with 60s prep ritual and "banked" cue cards; reuses exam simulator timing core.
 
 ## Round log — pronunciation passport (#12)
@@ -80,3 +80,10 @@ a journey if it adds a route, bundle-budget check, and a browser proof.
 - Check gated behind actually playing the audio; replays unlimited but counted and shown.
 - Key 'osyn:listen' {version:1, modes:{dictation|gaps:{runs,best}}}; best only rises; junk parses to empty. No mic required.
 - SW v17 precaches /listen; practise hub card; 11 unit tests + 5-check LL journey (68/68 total).
+
+## Round log — weekly digest (#14)
+- `/digest`: rolling-7-day review — sessions, active days, minutes, avg band, plus listening/shadowing lifetime bests. Rendered into the existing renderShareCard 1080×1350 pipeline (share via navigator.share, else download).
+- Trend honesty: band delta needs ≥3 sessions in BOTH weeks, else "not enough data to call a trend"; empty week → "quiet week" headline and the card refuses to render; down weeks framed as normal ("bands wobble; habits win").
+- Headline branches strictly earned by data (delta ≥0.5 > 6/7 days > 60+ min > avg band > session count).
+- Wired: /progress header link; SW v18 precaches /digest.
+- 9 unit tests + 5-check WD journey (73/73 total).
