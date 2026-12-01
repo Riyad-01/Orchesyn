@@ -1,11 +1,16 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 import { ArrowLeft, Dices, Mic } from 'lucide-react';
 import { TOPICS, TOPIC_CATEGORIES, getTopic, pickTopic } from '@/lib/data/topics';
 import { DRILLS, getDrill } from '@/lib/data/drills';
 import { SessionFlow } from '@/components/recorder/session-flow';
+import dynamic from 'next/dynamic';
+
+// Leech Clinic is its own chunk — VOCAB data + leech engine load only on ?clinic=1
+const LeechClinic = dynamic(() => import('./leech-clinic'), { ssr: false });
 import type { Topic } from '@/types';
 import { Badge, Button, Card, Chip, SectionTitle } from '@/components/ui';
 import { useApp } from '@/lib/store/app';
@@ -26,6 +31,7 @@ export default function ImpromptuPage() {
   const topicFromUrl = params.get('topic');
   const drillFromUrl = params.get('drill');
   const surprise = params.get('surprise');
+  const clinic = params.get('clinic') === '1';
 
   const [category, setCategory] = useState<string>('all');
   const [difficulty, setDifficulty] = useState<0 | 1 | 2 | 3>(0);
@@ -49,6 +55,9 @@ export default function ImpromptuPage() {
       ),
     [category, difficulty],
   );
+
+  /* ---------------- leech clinic (FUTURE-OPTIONS #2) ---------------- */
+  if (clinic) return <LeechClinic />;
 
   /* ---------------- drill mode ---------------- */
   if (activeDrill) {

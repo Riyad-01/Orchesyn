@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "packs": [
+    {
+      "id": "opinions",
+      "topic": "Giving opinions",
+      "phrases": [
+        { "plain": "I think", "upgrade": "From my perspective", "why": "signals a considered view, not a reflex" },
+        { "plain": "I agree", "upgrade": "That broadly matches my experience", "why": "agreement + evidence in one move" },
+        { "plain": "I don't agree", "upgrade": "I see it somewhat differently", "why": "disagreement without losing register" },
+        { "plain": "It's good", "upgrade": "It has clear advantages", "why": "opens the door to listing them — examiners reward development" }
+      ]
+    },
+    {
+      "id": "comparing",
+      "topic": "Comparing & contrasting",
+      "phrases": [
+        { "plain": "X is better than Y", "upgrade": "X has the edge over Y when it comes to…", "why": "forces a criterion — instant Part 3 depth" },
+        { "plain": "They are different", "upgrade": "They differ in one important respect", "why": "promises a specific — then deliver it" },
+        { "plain": "Both are good", "upgrade": "Each has its own strengths", "why": "sets up a balanced two-sided answer" }
+      ]
+    },
+    {
+      "id": "buying-time",
+      "topic": "Buying thinking time (naturally)",
+      "phrases": [
+        { "plain": "Umm…", "upgrade": "That's an interesting question.", "why": "a real phrase instead of a filler — fluency score survives" },
+        { "plain": "I don't know", "upgrade": "I haven't thought about it before, but I'd say…", "why": "turns a dead end into a launch pad" },
+        { "plain": "Wait…", "upgrade": "Let me think about that for a second.", "why": "signals control; silence after it reads as composure" }
+      ]
+    },
+    {
+      "id": "experience",
+      "topic": "Talking about experience",
+      "phrases": [
+        { "plain": "I did X before", "upgrade": "I've had some experience with X", "why": "present perfect — the tense examiners listen for" },
+        { "plain": "A long time ago", "upgrade": "Back when I was at school", "why": "anchors the story in a concrete scene" },
+        { "plain": "It was fun", "upgrade": "It turned out to be genuinely rewarding", "why": "band-7 adjective + a hint of narrative arc" }
+      ]
+    }
+  ]
+}

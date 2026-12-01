@@ -11,6 +11,7 @@ import { lessonById } from '@/lib/curriculum/curriculum';
 import { localDateKey } from '@/lib/utils';
 import { ALL_GUIDES } from '@/lib/data/guides';
 import { buildRoadmap } from '@/lib/data/drills';
+import { getPhrasePacks, packOfTheDay, refreshPhrasePacks, type PhrasePack } from '@/lib/config/phrases';
 
 /** Learn hub — the input side: guides, words, plan. One tap to each. */
 export default function LearnPage() {
@@ -117,6 +118,8 @@ export default function LearnPage() {
           );
         })}
       </div>
+      <PhraseOfTheDay />
+
       <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
         <div>
           <p className="text-sm font-extrabold text-ink">Diagnostics</p>
@@ -156,5 +159,37 @@ export default function LearnPage() {
         </p>
       </Card>
     </div>
+  );
+}
+
+
+/* ------------------------------------------------------------------ *
+ * PhraseOfTheDay — band-7 upgrades, config-as-data (new packs = asset deploy)
+ * ------------------------------------------------------------------ */
+
+function PhraseOfTheDay() {
+  const [pack, setPack] = useState<PhrasePack>(() => packOfTheDay(getPhrasePacks()));
+  useEffect(() => {
+    let alive = true;
+    void refreshPhrasePacks().then((packs) => { if (alive) setPack(packOfTheDay(packs)); });
+    return () => { alive = false; };
+  }, []);
+  return (
+    <Card className="p-4">
+      <p className="text-xs font-extrabold uppercase tracking-widest text-muted">Today's phrase upgrades · {pack.topic}</p>
+      <div className="mt-2.5 space-y-2">
+        {pack.phrases.map((ph) => (
+          <div key={ph.plain} className="rounded-xl bg-surface2/70 p-3">
+            <p className="text-xs">
+              <span className="text-faint line-through">{ph.plain}</span>
+              <span className="mx-2 text-faint" aria-hidden>→</span>
+              <span className="font-extrabold text-ink">{ph.upgrade}</span>
+            </p>
+            <p className="mt-1 text-[11px] leading-snug text-muted">{ph.why}</p>
+          </div>
+        ))}
+      </div>
+      <p className="mt-2 text-[11px] text-faint">Use one in your next rep — hearing yourself say it is what moves it from recognition to production.</p>
+    </Card>
   );
 }

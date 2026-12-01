@@ -112,6 +112,17 @@ function WordBank() {
         <Badge tone="neutral">{VOCAB.length} academic words mined from your passages</Badge>
       </div>
 
+      {retention.leeches > 0 && (
+        <Link href="/impromptu?clinic=1" className="tap card lift flex items-center gap-3 border-warn/40 p-3.5 hover:border-warn/70">
+          <span className="text-xl" aria-hidden>🩹</span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-extrabold text-ink">{retention.leeches} stubborn word{retention.leeches === 1 ? '' : 's'} → Leech Clinic</span>
+            <span className="mt-0.5 block text-[11px] text-muted">Flashcards stopped working for these — heal them by using them in a 1-minute speaking rep.</span>
+          </span>
+          <span className="shrink-0 rounded-xl bg-warn/15 px-3 py-1.5 text-xs font-extrabold text-warn">Open →</span>
+        </Link>
+      )}
+
       <Card className="relative overflow-hidden p-6 text-center">
         <div className="pointer-events-none absolute -right-10 -top-14 h-40 w-40 rounded-full bg-brand/10 blur-2xl" />
         <p className="text-[11px] font-bold uppercase tracking-widest text-faint">band-{item.band} word</p>
@@ -146,7 +157,7 @@ function WordBank() {
             </div>
             <p className="text-[11px] text-faint">“Still learning” returns in 10 min and mature words keep half their spacing. “Knew it” grows spacing by the word's own ease. “Too easy” accelerates it — the deck adapts per word.</p>
             {retention.retentionRate !== null && (
-              <p className="text-[11px] font-bold text-muted">Retention: {Math.round(retention.retentionRate * 100)}% of {retention.learned} studied words still in memory{retention.leeches > 0 ? ` · ${retention.leeches} stubborn word${retention.leeches === 1 ? '' : 's'} — try using them in a speaking rep instead` : ''}</p>
+              <p className="text-[11px] font-bold text-muted">Retention: {Math.round(retention.retentionRate * 100)}% of {retention.learned} studied words still in memory</p>
             )}
           </div>
         )}

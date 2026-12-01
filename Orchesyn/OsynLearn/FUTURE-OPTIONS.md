@@ -9,13 +9,13 @@
 | # | Option | What the learner gets | Gate it serves | Effort | Risk |
 |---|--------|----------------------|----------------|--------|------|
 | 1 | **Weekly Report Card** (auto-generated Sunday summary: trend verdict, retention %, streak, 1 focus for next week — shareable image via existing share/card.ts) | A ritual + a brag artifact; the #1 retention loop we don't have | G-B | 1–2 d | Low |
-| 2 | **Leech Clinic** (words/mistakes with 3+ lapses get a different treatment: forced use inside a speaking rep, not more flashcards) | Escape from flashcard hell; SRS v2 already counts leeches | G-B | 2 d | Low |
+| 2 | ✅ SHIPPED — **Leech Clinic** (words/mistakes with 3+ lapses get a different treatment: forced use inside a speaking rep, not more flashcards) | Escape from flashcard hell; SRS v2 already counts leeches | G-B | 2 d | Low |
 | 3 | **Exam-day Simulator** (full IELTS speaking timing, no pause button, printable band certificate) | Confidence + a premium-feeling milestone; upsell moment | G-A | 3 d | Low |
-| 4 | **Teacher weekly digest email** (fold ledger teacher digest into a copy-pasteable summary per class — no email infra needed, clipboard first) | Teachers see value weekly → centre renewals | G-C | 1 d | Low |
-| 5 | **Offline practice pack** (pre-cache 10 prompts + vocab deck via SW; banner when offline: "you can still practise") | BD connectivity reality; zero-data practice | G-B | 2–3 d | Med (SW cache size) |
+| 4 | ✅ SHIPPED (clipboard-first) — **Teacher weekly digest** (fold ledger teacher digest into a copy-pasteable summary per class — no email infra needed, clipboard first) | Teachers see value weekly → centre renewals | G-C | 1 d | Low |
+| 5 | ✅ SHIPPED (config assets precached; all routes already precached; offline banner pre-existing) — **Offline practice pack** (pre-cache 10 prompts + vocab deck via SW; banner when offline: "you can still practise") | BD connectivity reality; zero-data practice | G-B | 2–3 d | Med (SW cache size) |
 | 6 | **Voice-note diary** (30s daily free-talk, auto-kept locally, monthly "hear yourself in week 1" playback) | The single most convincing progress proof that exists | G-B | 3 d | Med (storage caps) |
 | 7 | **Duel mode** (two learners, same prompt, same rubric, local pass-the-phone or share-code compare) | Social pressure without a backend | G-B | 4–5 d | Med |
-| 8 | **Band-7 phrase packs as config-as-data** (topic-wise upgrade phrases shipped in runtime.json-style packs; a new pack = asset deploy) | Fresh content weekly without releases | G-A | 2 d + content | Low |
+| 8 | ✅ SHIPPED — **Band-7 phrase packs as config-as-data** (topic-wise upgrade phrases shipped in runtime.json-style packs; a new pack = asset deploy) | Fresh content weekly without releases | G-A | 2 d + content | Low |
 | 9 | **Centre dashboard v2** (seat usage, class trend lines from ledger folds, CSV export) | The thing centres actually pay for | G-C | 4 d | Med (needs Supabase creds for multi-device) |
 | 10 | **Pronunciation minimal-pair lab** (on-device A/B listening drills for the BD-specific confusions: /p~f/, /s~ʃ/, /v~bh/) | The most-requested BD-specific feature; fully on-device | G-B | 3–4 d | Med (content quality) |
 

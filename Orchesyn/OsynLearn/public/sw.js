@@ -7,10 +7,12 @@
  * Audio recording never touches the worker — speech stays on the main thread.
  */
 
-const CACHE = 'osynlearn-v10';
+const CACHE = 'osynlearn-v11';
 const STATIC = 'osynlearn-static-v8';
 /* every app route is precached so the whole product works offline after first visit */
 const PRECACHE = [
+  '/config/runtime.json',
+  '/config/phrases-v1.json',
   '/brand/mark.png',
   '/brand/daniel-256.png',
   '/brand/daniel-128.png',

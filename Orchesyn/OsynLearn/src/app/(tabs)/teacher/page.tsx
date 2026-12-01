@@ -3,6 +3,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { GraduationCap, UserPlus, ClipboardList } from 'lucide-react';
 import { Badge, Button, Card, SectionTitle, Spinner } from '@/components/ui';
+import { buildDigestData, renderDigestText } from '@/lib/insights/teacher-digest';
+import { practiceLedger } from '@/lib/ledger/store';
+import { useApp } from '@/lib/store/app';
 
 /**
  * Teacher workspace (sandbox): invite learners, assign activities, review
@@ -147,6 +150,8 @@ export default function TeacherPage() {
         </p>
       </div>
 
+      <WeeklyDigestCard />
+
       <Card className="p-5">
         <SectionTitle title="Invite learners" hint="share the code; learners join with their own account" />
         <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -227,5 +232,41 @@ export default function TeacherPage() {
         )}
       </Card>
     </div>
+  );
+}
+
+
+/* ------------------------------------------------------------------ *
+ * WeeklyDigestCard — clipboard-first digest from the practice ledger
+ * ------------------------------------------------------------------ */
+
+function WeeklyDigestCard() {
+  const { profile } = useApp();
+  const [text, setText] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const ledger = practiceLedger();
+        const events = ledger ? await ledger.list() : [];
+        setText(renderDigestText(buildDigestData([...events], profile?.name ?? 'Learner', profile?.dailyGoalMin ?? 10)));
+      } catch { setText(null); }
+    })();
+  }, [profile?.name, profile?.dailyGoalMin]);
+
+  if (!text) return null;
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000); }
+    catch { /* clipboard denied — the text is selectable below */ }
+  };
+  return (
+    <Card className="p-5">
+      <SectionTitle title="Weekly digest" hint="paste into WhatsApp / SMS — built from on-device practice data" />
+      <pre className="mt-3 select-all whitespace-pre-wrap rounded-xl bg-surface2/70 p-3 font-sans text-xs leading-relaxed text-muted">{text}</pre>
+      <Button variant="secondary" size="sm" className="mt-2" onClick={() => void copy()}>
+        {copied ? 'Copied ✓' : 'Copy digest'}
+      </Button>
+    </Card>
   );
 }
