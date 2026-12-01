@@ -1,0 +1,40 @@
+{
+  "packs": [
+    {
+      "id": "opinions-v1",
+      "topic": "Giving opinions",
+      "phrases": [
+        { "phrase": "From my perspective, …", "use": "opens an opinion without the worn-out \"I think\"" },
+        { "phrase": "I'd go so far as to say …", "use": "signals a strong, considered position" },
+        { "phrase": "It seems to me that …", "use": "softer stance — good for balanced Task 3 answers" }
+      ]
+    },
+    {
+      "id": "contrast-v1",
+      "topic": "Comparing & contrasting",
+      "phrases": [
+        { "phrase": "Whereas X…, Y tends to …", "use": "one-sentence contrast, examiner catnip" },
+        { "phrase": "On balance, …", "use": "closes a comparison with a verdict" },
+        { "phrase": "That said, …", "use": "concedes a point without losing your position" }
+      ]
+    },
+    {
+      "id": "speculation-v1",
+      "topic": "Speculating about the future",
+      "phrases": [
+        { "phrase": "It's quite likely that …", "use": "hedged prediction — native-sounding certainty level" },
+        { "phrase": "In the long run, …", "use": "zooms a Task 3 answer out to consequences" },
+        { "phrase": "If this trend continues, …", "use": "links evidence to a forecast in one move" }
+      ]
+    },
+    {
+      "id": "bd-life-v1",
+      "topic": "Talking about life in Bangladesh",
+      "phrases": [
+        { "phrase": "What strikes visitors first is …", "use": "vivid opener for hometown/culture questions" },
+        { "phrase": "Compared with a decade ago, …", "use": "built-in past-vs-present contrast the examiner scores" },
+        { "phrase": "One thing I'd preserve at all costs is …", "use": "strong personal stance + advanced hedging" }
+      ]
+    }
+  ]
+}

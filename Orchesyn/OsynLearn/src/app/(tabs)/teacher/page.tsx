@@ -26,6 +26,49 @@ interface Submission {
   at: string;
 }
 
+function WeeklyDigestCard() {
+  const [digest, setDigest] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    void (async () => {
+      try {
+        const [{ practiceLedger }, { foldTeacherDigest, foldDailyMinutes }] = await Promise.all([
+          import('@/lib/ledger/store'),
+          import('@/lib/ledger/folds'),
+        ]);
+        const ledger = practiceLedger();
+        const events = ledger ? await ledger.list() : [];
+        const struggles = foldTeacherDigest(events, 7, Date.now());
+        const daily = foldDailyMinutes(events);
+        const week = Object.entries(daily).slice(-7);
+        const minutes = Math.round(week.reduce((a, [, m]) => a + m, 0));
+        const top = Object.entries(struggles).sort((a, b) => b[1] - a[1]).slice(0, 3);
+        const lines = [
+          `OsynLearn weekly digest — ${new Date().toISOString().slice(0, 10)}`,
+          `Practice: ${minutes} min across ${week.filter(([, m]) => m > 0).length} active day(s) (this device)`,
+          top.length ? `Top struggles: ${top.map(([k, n]) => `${k} (${n}×)`).join(', ')}` : 'Top struggles: none recorded this week',
+          `Suggested class focus: ${top[0]?.[0] ?? 'fluency reps'} — one 10-minute drill at the start of each lesson.`,
+        ];
+        setDigest(lines.join('\n'));
+      } catch { setDigest(null); }
+    })();
+  }, []);
+  if (!digest) return null;
+  return (
+    <Card className="p-5">
+      <SectionTitle title="Weekly digest" hint="ledger-fold summary — paste into your class group chat" />
+      <pre className="mt-3 whitespace-pre-wrap rounded-xl border border-line bg-surface2 p-3 font-sans text-xs leading-relaxed text-ink">{digest}</pre>
+      <Button
+        variant="secondary"
+        className="mt-2"
+        onClick={() => { void navigator.clipboard?.writeText(digest).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }); }}
+      >
+        {copied ? 'Copied ✓' : 'Copy digest'}
+      </Button>
+    </Card>
+  );
+}
+
 export default function TeacherPage() {
   const [token, setToken] = useState<string | null>(null);
   const [orgId, setOrgId] = useState<string | null>(null);
@@ -159,6 +202,8 @@ export default function TeacherPage() {
           )}
         </div>
       </Card>
+
+      <WeeklyDigestCard />
 
       <Card className="p-5">
         <SectionTitle title="Class progress" hint="server-authorised view of your org only" />

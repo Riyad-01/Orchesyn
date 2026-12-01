@@ -24,6 +24,7 @@ export default function ImpromptuPage() {
   const params = useSearchParams();
 
   const topicFromUrl = params.get('topic');
+  const clinicWords = (params.get('clinic') ?? '').split(',').filter(Boolean).slice(0, 3);
   const drillFromUrl = params.get('drill');
   const surprise = params.get('surprise');
 
@@ -169,6 +170,22 @@ export default function ImpromptuPage() {
           </Chip>
         ))}
       </div>
+
+      {clinicWords.length > 0 && (
+        <div className="mb-4 rounded-2xl border border-brand/40 bg-brand/10 p-4" role="note" aria-label="Leech clinic rep">
+          <p className="text-xs font-extrabold uppercase tracking-widest text-brand">Leech clinic rep</p>
+          <p className="mt-1 text-sm text-ink">
+            Pick any topic below — but work these stubborn words into your answer:{' '}
+            {clinicWords.map((w, i) => (
+              <span key={w}>
+                <span className="font-extrabold text-brand">{w}</span>
+                {i < clinicWords.length - 1 ? ', ' : ''}
+              </span>
+            ))}
+          </p>
+          <p className="mt-1 text-[11px] text-muted">Using a word correctly once in real speech beats ten flashcard reps.</p>
+        </div>
+      )}
 
       {/* topics */}
       <div>

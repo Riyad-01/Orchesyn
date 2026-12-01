@@ -6,6 +6,8 @@ import { ArrowLeft, ArrowRight, BrainCircuit, CalendarRange, Flame, RotateCcw, V
 import { speak } from '@/lib/speech/tts';
 import { VOCAB } from '@/lib/data/ielts-vocab';
 import { buildPlan, dueCards, gradeCard, newCard, planFeasible, retentionStats, reviewQueue, streakOf, type SrsCard } from '@/lib/scoring/srs';
+import { collectLeeches, prescribe } from '@/lib/insights/leech-clinic';
+import { getPhrasePacks, refreshPhrasePacks, type PhrasePack } from '@/lib/config/phrases';
 import { Badge, Button, Card, SectionTitle, Segmented } from '@/components/ui';
 
 /**
@@ -32,6 +34,42 @@ function persist(cards: SrsCard[]) {
   } catch {
     /* private mode */
   }
+}
+
+function PhrasePacks() {
+  const [packs, setPacks] = useState<PhrasePack[]>(() => getPhrasePacks());
+  const [open, setOpen] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void refreshPhrasePacks().then((p) => { if (alive) setPacks(p); });
+    return () => { alive = false; };
+  }, []);
+  return (
+    <Card className="p-5">
+      <p className="text-xs font-extrabold uppercase tracking-widest text-muted">Band-7 phrase packs</p>
+      <p className="mt-1 text-[11px] text-faint">Fresh packs ship as data — new content without app updates. Works offline once seen.</p>
+      <div className="mt-3 space-y-2">
+        {packs.map((pk) => (
+          <div key={pk.id} className="rounded-xl border border-line bg-surface2">
+            <button onClick={() => setOpen(open === pk.id ? null : pk.id)} className="tap flex min-h-11 w-full items-center justify-between px-3 text-left text-xs font-extrabold text-ink">
+              {pk.topic}
+              <span className="text-faint" aria-hidden>{open === pk.id ? '−' : '+'}</span>
+            </button>
+            {open === pk.id && (
+              <ul className="space-y-2 px-3 pb-3">
+                {pk.phrases.map((ph) => (
+                  <li key={ph.phrase} className="rounded-lg bg-surface p-2.5">
+                    <p className="text-xs font-bold text-brand">{ph.phrase}</p>
+                    <p className="mt-0.5 text-[11px] text-muted">{ph.use}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
 }
 
 export default function IeltsStudyPage() {
@@ -62,6 +100,7 @@ export default function IeltsStudyPage() {
       />
 
       {tab === 'words' ? <WordBank /> : <Planner />}
+      {tab === 'words' && <PhrasePacks />}
     </div>
   );
 }
@@ -146,8 +185,19 @@ function WordBank() {
             </div>
             <p className="text-[11px] text-faint">“Still learning” returns in 10 min and mature words keep half their spacing. “Knew it” grows spacing by the word's own ease. “Too easy” accelerates it — the deck adapts per word.</p>
             {retention.retentionRate !== null && (
-              <p className="text-[11px] font-bold text-muted">Retention: {Math.round(retention.retentionRate * 100)}% of {retention.learned} studied words still in memory{retention.leeches > 0 ? ` · ${retention.leeches} stubborn word${retention.leeches === 1 ? '' : 's'} — try using them in a speaking rep instead` : ''}</p>
+              <p className="text-[11px] font-bold text-muted">Retention: {Math.round(retention.retentionRate * 100)}% of {retention.learned} studied words still in memory</p>
             )}
+            {(() => {
+              const rx = prescribe(collectLeeches(cards, VOCAB));
+              if (!rx) return null;
+              return (
+                <div className="mx-auto max-w-md rounded-xl border border-brand/40 bg-brand/10 p-3 text-left">
+                  <p className="text-[11px] font-extrabold uppercase tracking-widest text-brand">Leech clinic</p>
+                  <p className="mt-1 text-xs leading-relaxed text-ink">{rx.prompt}</p>
+                  <Link href={rx.href} className="mt-2 inline-flex min-h-9 items-center rounded-lg bg-brand px-3 text-xs font-extrabold text-white">Speak it now →</Link>
+                </div>
+              );
+            })()}
           </div>
         )}
       </Card>
