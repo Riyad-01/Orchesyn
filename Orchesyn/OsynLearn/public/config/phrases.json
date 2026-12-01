@@ -4,36 +4,144 @@
       "id": "opinions-v1",
       "topic": "Giving opinions",
       "phrases": [
-        { "phrase": "From my perspective, …", "use": "opens an opinion without the worn-out \"I think\"" },
-        { "phrase": "I'd go so far as to say …", "use": "signals a strong, considered position" },
-        { "phrase": "It seems to me that …", "use": "softer stance — good for balanced Task 3 answers" }
+        {
+          "phrase": "From my perspective, …",
+          "use": "opens an opinion without the worn-out \"I think\""
+        },
+        {
+          "phrase": "I'd go so far as to say …",
+          "use": "signals a strong, considered position"
+        },
+        {
+          "phrase": "It seems to me that …",
+          "use": "softer stance — good for balanced Task 3 answers"
+        }
       ]
     },
     {
       "id": "contrast-v1",
       "topic": "Comparing & contrasting",
       "phrases": [
-        { "phrase": "Whereas X…, Y tends to …", "use": "one-sentence contrast, examiner catnip" },
-        { "phrase": "On balance, …", "use": "closes a comparison with a verdict" },
-        { "phrase": "That said, …", "use": "concedes a point without losing your position" }
+        {
+          "phrase": "Whereas X…, Y tends to …",
+          "use": "one-sentence contrast, examiner catnip"
+        },
+        {
+          "phrase": "On balance, …",
+          "use": "closes a comparison with a verdict"
+        },
+        {
+          "phrase": "That said, …",
+          "use": "concedes a point without losing your position"
+        }
       ]
     },
     {
       "id": "speculation-v1",
       "topic": "Speculating about the future",
       "phrases": [
-        { "phrase": "It's quite likely that …", "use": "hedged prediction — native-sounding certainty level" },
-        { "phrase": "In the long run, …", "use": "zooms a Task 3 answer out to consequences" },
-        { "phrase": "If this trend continues, …", "use": "links evidence to a forecast in one move" }
+        {
+          "phrase": "It's quite likely that …",
+          "use": "hedged prediction — native-sounding certainty level"
+        },
+        {
+          "phrase": "In the long run, …",
+          "use": "zooms a Task 3 answer out to consequences"
+        },
+        {
+          "phrase": "If this trend continues, …",
+          "use": "links evidence to a forecast in one move"
+        }
       ]
     },
     {
       "id": "bd-life-v1",
       "topic": "Talking about life in Bangladesh",
       "phrases": [
-        { "phrase": "What strikes visitors first is …", "use": "vivid opener for hometown/culture questions" },
-        { "phrase": "Compared with a decade ago, …", "use": "built-in past-vs-present contrast the examiner scores" },
-        { "phrase": "One thing I'd preserve at all costs is …", "use": "strong personal stance + advanced hedging" }
+        {
+          "phrase": "What strikes visitors first is …",
+          "use": "vivid opener for hometown/culture questions"
+        },
+        {
+          "phrase": "Compared with a decade ago, …",
+          "use": "built-in past-vs-present contrast the examiner scores"
+        },
+        {
+          "phrase": "One thing I'd preserve at all costs is …",
+          "use": "strong personal stance + advanced hedging"
+        }
+      ]
+    },
+    {
+      "id": "buying-time-v1",
+      "topic": "Buying thinking time",
+      "phrases": [
+        {
+          "phrase": "That's an interesting question…",
+          "use": "two free seconds of thinking, zero silence on the clock"
+        },
+        {
+          "phrase": "Off the top of my head, …",
+          "use": "signals an honest, unrehearsed answer — examiners like that"
+        },
+        {
+          "phrase": "Let me put it this way: …",
+          "use": "resets a sentence that was going wrong, without a restart"
+        }
+      ]
+    },
+    {
+      "id": "part1-naturals-v1",
+      "topic": "Sounding natural in Part 1",
+      "phrases": [
+        {
+          "phrase": "To be honest, …",
+          "use": "casual register — exactly right for Part 1 small talk"
+        },
+        {
+          "phrase": "Actually, I've just started …",
+          "use": "natural opener + present perfect shown off in one move"
+        },
+        {
+          "phrase": "It depends, really — …",
+          "use": "turns a yes/no into a two-sided answer instantly"
+        }
+      ]
+    },
+    {
+      "id": "concession-v1",
+      "topic": "Conceding & counter-arguing (Part 3)",
+      "phrases": [
+        {
+          "phrase": "Having said that, …",
+          "use": "the smoothest turn from one side of an argument to the other"
+        },
+        {
+          "phrase": "To some extent that's true, but …",
+          "use": "agrees partially before disagreeing — discussion-grade coherence"
+        },
+        {
+          "phrase": "The flip side is that …",
+          "use": "introduces the counterpoint with natural, idiomatic flavour"
+        }
+      ]
+    },
+    {
+      "id": "speculating-v1",
+      "topic": "Speculating when you have no opinion",
+      "phrases": [
+        {
+          "phrase": "I haven't thought about it before, but I imagine …",
+          "use": "honest + fluent — keeps the floor when Part 3 surprises you"
+        },
+        {
+          "phrase": "Presumably, …",
+          "use": "one-word speculation marker that sounds effortlessly band 7"
+        },
+        {
+          "phrase": "I suspect it comes down to …",
+          "use": "frames a guess as analysis — ideal for why-questions"
+        }
       ]
     }
   ]

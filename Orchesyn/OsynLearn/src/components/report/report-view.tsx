@@ -29,6 +29,7 @@ import { useApp } from '@/lib/store/app';
 import { ManagedAssessmentPanel } from '@/components/report/managed-panel';
 import { renderShareCard, shareCard } from '@/lib/share/card';
 import { speak } from '@/lib/speech/tts';
+import { bandUpFor, TIP_CATEGORIES, type TipFocus } from '@/lib/data/better-know';
 
 /** Loora-style A/B: hear the corrected sentence spoken naturally, then imitate. */
 function HearButton({ text, label }: { text: string; label: string }) {
@@ -203,6 +204,9 @@ export function ReportView({ report }: { report: FeedbackReport }) {
           })}
         </div>
       </Card>
+
+      {/* ------------ fix one thing (research-backed, weakest criterion) ------------ */}
+      <FixOneThingCard report={report} />
 
       {/* ------------ prosody: word stress & intonation (specialist layer) ------------ */}
       <ProsodyCard report={report} />
@@ -501,6 +505,50 @@ function LlmPlanCard({ report }: { report: FeedbackReport }) {
       {llm.cefr ? (
         <p className="mt-3 text-xs text-faint">Examiner's CEFR read: {llm.cefr} — cross-checks your band estimate.</p>
       ) : null}
+    </Card>
+  );
+}
+
+/* ------------ fix one thing: weakest criterion -> targeted Band-Up tip ------------ */
+
+const DIM_TO_FOCUS: Partial<Record<DimensionKey, TipFocus>> = {
+  fluency: 'fluency',
+  fillers: 'fluency',
+  pace: 'fluency',
+  vocabulary: 'vocabulary',
+  grammar: 'grammar',
+  pronunciation: 'pronunciation',
+  clarity: 'pronunciation',
+};
+
+function reportSeed(id: string): number {
+  let h = 0;
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0;
+  return Math.abs(h);
+}
+
+export function FixOneThingCard({ report }: { report: FeedbackReport }) {
+  const scored = report.dimensions.filter((d) => d.score >= 0 && DIM_TO_FOCUS[d.key]);
+  if (scored.length === 0) return null;
+  const weakest = scored.reduce((a, b) => (b.score < a.score ? b : a));
+  const focus = DIM_TO_FOCUS[weakest.key]!;
+  const tip = bandUpFor(focus, reportSeed(report.id));
+  return (
+    <Card className="p-5">
+      <SectionTitle
+        title="Fix one thing"
+        hint={`your weakest criterion this session: ${weakest.label.toLowerCase()}`}
+      />
+      <div className="surface-inset p-4">
+        <p className="text-[10px] font-bold uppercase tracking-widest text-brand">
+          {TIP_CATEGORIES[tip.cat].emoji} {TIP_CATEGORIES[tip.cat].label}
+        </p>
+        <h3 className="mt-1.5 text-sm font-extrabold leading-snug text-ink">{tip.title}</h3>
+        <p className="mt-1.5 text-xs leading-relaxed text-muted">{tip.body}</p>
+        <Link href="/better-know" className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold text-brand hover:underline">
+          More like this in the deck <ArrowRight className="h-3 w-3" />
+        </Link>
+      </div>
     </Card>
   );
 }
