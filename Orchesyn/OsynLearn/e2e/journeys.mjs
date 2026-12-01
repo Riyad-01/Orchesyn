@@ -421,6 +421,87 @@ const browser = await chromium.launch({
   await ctx.close();
 }
 
+/* ===================== VD voice diary (then vs now) ===================== */
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, permissions: ['microphone'] });
+  const p = await ctx.newPage();
+  await seedProfile(p);
+  await p.goto(B + '/diary', { waitUntil: 'load' });
+  await p.waitForTimeout(900);
+  const t0 = await p.evaluate(() => document.body.innerText);
+  log('VD', 'diary shows today\'s prompt and a voice-only recorder', /Voice diary/.test(t0) && /today's prompt/i.test(t0) && /Record today's 30 seconds/.test(t0));
+
+  // record ~2.5s with the fake mic, save
+  await p.getByRole('button', { name: /Record today's 30 seconds/ }).click();
+  await p.waitForTimeout(2500);
+  await p.getByRole('button', { name: /Done — save today's note/ }).click();
+  await p.waitForTimeout(2000);
+  const t1 = await p.evaluate(() => document.body.innerText);
+  log('VD', 'a real audio note is saved on-device and today flips to done', /Recorded ✓/.test(t1) && /Your notes/.test(t1) && /One note per day/.test(t1));
+
+  // the blob actually exists in IDB with bytes in it
+  const stored = await p.evaluate(() => new Promise((resolve) => {
+    const req = indexedDB.open('osyn-diary', 1);
+    req.onsuccess = () => {
+      const all = req.result.transaction('entries', 'readonly').objectStore('entries').getAll();
+      all.onsuccess = () => resolve(all.result.map((e) => ({ day: e.day, size: e.size, type: e.mimeType })));
+      all.onerror = () => resolve([]);
+    };
+    req.onerror = () => resolve([]);
+  }));
+  log('VD', 'IndexedDB holds the audio blob (not localStorage)', Array.isArray(stored) && stored.length === 1 && stored[0].size > 1000, JSON.stringify(stored));
+
+  // survives a reload
+  await p.reload({ waitUntil: 'load' });
+  await p.waitForTimeout(900);
+  const t2 = await p.evaluate(() => document.body.innerText);
+  log('VD', 'the note survives a reload (persistence, not state)', /Recorded ✓/.test(t2));
+
+  // seed a 30-day-old entry directly → Then vs Now unlocks
+  await p.evaluate(() => new Promise((resolve) => {
+    const old = new Date(Date.now() - 30 * 86400000).toISOString();
+    const req = indexedDB.open('osyn-diary', 1);
+    req.onsuccess = () => {
+      const tx = req.result.transaction('entries', 'readwrite');
+      tx.objectStore('entries').put({
+        id: 'diary_seed_old', day: old.slice(0, 10), createdAt: old, durationSec: 25, words: 40,
+        transcript: 'this is month old me speaking slowly', mimeType: 'audio/webm',
+        size: 4000, blob: new Blob([new Uint8Array(4000)], { type: 'audio/webm' }),
+      });
+      tx.oncomplete = () => resolve(true);
+      tx.onabort = () => resolve(false);
+    };
+    req.onerror = () => resolve(false);
+  }));
+  await p.reload({ waitUntil: 'load' });
+  await p.waitForTimeout(900);
+  const t3 = await p.evaluate(() => document.body.innerText);
+  log('VD', 'Then vs Now unlocks once the first note is 14+ days old', /Then vs Now/i.test(t3) && /then ·/i.test(t3) && /now ·/i.test(t3));
+
+  // play loads a real blob URL into an audio element
+  await p.getByRole('button', { name: 'Play' }).first().click();
+  await p.waitForTimeout(600);
+  const audioSrc = await p.locator('audio').first().getAttribute('src').catch(() => null);
+  log('VD', 'playback uses an on-device blob URL', !!audioSrc && audioSrc.startsWith('blob:'), audioSrc ?? 'none');
+
+  // delete honesty: confirm step, then gone
+  const before = Array.isArray(stored) ? 2 : 0;
+  await p.locator('button[aria-label="Delete note"]').first().click();
+  await p.getByRole('button', { name: 'Delete', exact: true }).click();
+  await p.waitForTimeout(700);
+  const after = await p.evaluate(() => new Promise((resolve) => {
+    const req = indexedDB.open('osyn-diary', 1);
+    req.onsuccess = () => {
+      const c = req.result.transaction('entries', 'readonly').objectStore('entries').count();
+      c.onsuccess = () => resolve(c.result);
+      c.onerror = () => resolve(-1);
+    };
+    req.onerror = () => resolve(-1);
+  }));
+  log('VD', 'deleting a note actually removes it from storage', after === before - 1, `entries: ${before} → ${after}`);
+  await ctx.close();
+}
+
 console.log(`\nTOTAL: ${pass} passed, ${fail} failed`);
 await browser.close();
 process.exit(fail ? 1 : 0);

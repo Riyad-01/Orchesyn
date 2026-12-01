@@ -13,7 +13,7 @@
 | 3 | ~~**Exam-day Simulator**~~ — **SHIPPED**: /exam, daily seeded paper, strict examiner clock (no pause/skip/retry), verifiable printable certificate (lib/exam/*) | Confidence + a premium-feeling milestone; upsell moment | G-A | ✅ | — |
 | 4 | **Teacher weekly digest email** (fold ledger teacher digest into a copy-pasteable summary per class — no email infra needed, clipboard first) | Teachers see value weekly → centre renewals | G-C | 1 d | Low |
 | 5 | ~~**Offline practice pack**~~ — **SHIPPED**: OfflineBanner (honest limits named), SW v12 precaches all 60+ routes incl. /exam + /sound-lab | BD connectivity reality; zero-data practice | G-B | ✅ | — |
-| 6 | **Voice-note diary** (30s daily free-talk, auto-kept locally, monthly "hear yourself in week 1" playback) | The single most convincing progress proof that exists | G-B | 3 d | Med (storage caps) |
+| 6 | **Voice-note diary** (30s daily free-talk, auto-kept locally, monthly "hear yourself in week 1" playback) | The single most convincing progress proof that exists | G-B | 3 d | Med (storage caps) | — **SHIPPED**
 | 7 | **Duel mode** (two learners, same prompt, same rubric, local pass-the-phone or share-code compare) | Social pressure without a backend | G-B | 4–5 d | Med |
 | 8 | **Band-7 phrase packs as config-as-data** (topic-wise upgrade phrases shipped in runtime.json-style packs; a new pack = asset deploy) | Fresh content weekly without releases | G-A | 2 d + content | Low |
 | 9 | **Centre dashboard v2** (seat usage, class trend lines from ledger folds, CSV export) | The thing centres actually pay for | G-C | 4 d | Med (needs Supabase creds for multi-device) |
@@ -33,3 +33,11 @@
 ## Decision protocol
 Pick ≤2 options per week. Each must ship with: unit tests on the pure core,
 a journey if it adds a route, bundle-budget check, and a browser proof.
+
+
+## Round log — voice diary (#6)
+- `/diary`: daily prompt (deterministic per UTC day, 16-prompt bank), 30s voice-only recorder, on-device IndexedDB storage (`osyn-diary`), one note per day.
+- Then vs Now: unlocks at 14-day gap between first and latest note; pace trend (early vs late avg wpm) only with ≥6 measurable notes over ≥14 days — honesty gates, no fake progress.
+- Prune policy: cap 90 notes, newest 30 + first-ever + first-of-each-month protected.
+- Privacy: recordings never leave the device, excluded from U8 export, per-entry delete with confirm.
+- SW v13 precaches /diary; practise hub card added; 10 new unit tests + 7-check VD journey block (47/47).
