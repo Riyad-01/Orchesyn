@@ -1,22 +1,22 @@
 # FUTURE-OPTIONS — the new-feature menu
 
-> Companion to SYSTEM-DESIGN.md and MASTERPLAN-2.md. Nothing here is started;
-> each row is a decision you can take with one sentence ("build option N").
+> Companion to SYSTEM-DESIGN.md and MASTERPLAN-2.md. Shipped rows record completed
+> work; remaining rows are decisions you can take with one sentence ("build option N").
 > Ordered by expected impact-per-week against the gates (G-A revenue health,
 > G-B retention, G-C centres). Anti-goals still stand: no ASR arms race, no
 > multi-language, no paid ads before G-C.
 
 | # | Option | What the learner gets | Gate it serves | Effort | Risk |
 |---|--------|----------------------|----------------|--------|------|
-| 1 | **Weekly Report Card** (auto-generated Sunday summary: trend verdict, retention %, streak, 1 focus for next week — shareable image via existing share/card.ts) | A ritual + a brag artifact; the #1 retention loop we don't have | G-B | 1–2 d | Low |
-| 2 | **Leech Clinic** (words/mistakes with 3+ lapses get a different treatment: forced use inside a speaking rep, not more flashcards) | Escape from flashcard hell; SRS v2 already counts leeches | G-B | 2 d | Low |
+| 1 | **Weekly Report Card** (auto-generated Sunday summary: trend verdict, retention %, streak, 1 focus for next week — shareable image via existing share/card.ts) — **SHIPPED** in /progress + /digest | A ritual + a brag artifact | G-B | 1–2 d | Low |
+| 2 | **Leech Clinic** (words/mistakes with 3+ lapses get a different treatment: forced use inside a speaking rep, not more flashcards) — **SHIPPED** in Smart Study | Escape from flashcard hell; SRS v2 already counts leeches | G-B | 2 d | Low |
 | 3 | ~~**Exam-day Simulator**~~ — **SHIPPED**: /exam, daily seeded paper, strict examiner clock (no pause/skip/retry), verifiable printable certificate (lib/exam/*) | Confidence + a premium-feeling milestone; upsell moment | G-A | ✅ | — |
-| 4 | **Teacher weekly digest email** (fold ledger teacher digest into a copy-pasteable summary per class — no email infra needed, clipboard first) | Teachers see value weekly → centre renewals | G-C | 1 d | Low |
+| 4 | **Teacher weekly digest** (fold ledger into a copy-pasteable summary per class — no email infra needed) — **PILOT SHIPPED** in /centre; multi-device rollup still awaits Supabase | Teachers see value weekly → centre renewals | G-C | 1 d | Low |
 | 5 | ~~**Offline practice pack**~~ — **SHIPPED**: OfflineBanner (honest limits named), SW v12 precaches all 60+ routes incl. /exam + /sound-lab | BD connectivity reality; zero-data practice | G-B | ✅ | — |
 | 6 | **Voice-note diary** (30s daily free-talk, auto-kept locally, monthly "hear yourself in week 1" playback) | The single most convincing progress proof that exists | G-B | 3 d | Med (storage caps) | — **SHIPPED**
 | 7 | **Duel mode** (two learners, same prompt, same rubric, local pass-the-phone or share-code compare) | Social pressure without a backend | G-B | 4–5 d | Med | — **SHIPPED**
-| 8 | **Band-7 phrase packs as config-as-data** (topic-wise upgrade phrases shipped in runtime.json-style packs; a new pack = asset deploy) | Fresh content weekly without releases | G-A | 2 d + content | Low |
-| 9 | **Centre dashboard v2** (seat usage, class trend lines from ledger folds, CSV export) | The thing centres actually pay for | G-C | 4 d | Med (needs Supabase creds for multi-device) |
+| 8 | **Band-7 phrase packs as config-as-data** (topic-wise upgrade phrases shipped in runtime.json-style packs; a new pack = asset deploy) — **SHIPPED** (`public/config/phrases.json`) | Fresh content weekly without releases | G-A | 2 d + content | Low |
+| 9 | **Centre dashboard v2** (seat usage, class trend lines from ledger folds, CSV export) — **PILOT SHIPPED** as local/manual OP1 pulse; live multi-device sync still needs Supabase creds | The thing centres actually pay for | G-C | 4 d | Med (needs Supabase creds for multi-device) |
 | 10 | ~~**Pronunciation minimal-pair lab**~~ — **FULLY SHIPPED**: Sound clinic deck (28 tips) + interactive /sound-lab (HVPT identification drills, 11 families / 35 pairs, per-pair mastery, production check) (on-device A/B listening drills for the BD-specific confusions: /p~f/, /s~ʃ/, /v~bh/) | The most-requested BD-specific feature; fully on-device | G-B | 3–4 d | Med (content quality) |
 
 ## Already shipped this round (for the record)
@@ -51,7 +51,7 @@ a journey if it adds a route, bundle-budget check, and a browser proof.
 - SW v14 precaches /duel; practise hub card; 10 unit tests + 6-check DU journey (53/53).
 
 ## New master option list (next rounds)
-- **#9 centre dashboard v2** — STILL BLOCKED on Supabase creds.
+- **#9 centre dashboard v2** — PILOT SHIPPED as a privacy-first manual pulse; only production multi-device sync remains blocked on Supabase creds.
 - **#11 Shadowing studio** — model answer read by TTS, learner shadows it, overlap/pace alignment score. Builds on sample answers already in topics.ts. — **SHIPPED**
 - **#12 Pronunciation passport** — **SHIPPED**: /passport fuses Sound Lab perception stats with report pronunciationFlags; stamp per mastered family; honest focus picker (production evidence > weakest trained > untouched > all-stamped).
 - **#13 Listening lab** — dictation + gap-fill generated from existing model answers via speechSynthesis; receptive skill with zero new content cost. — **SHIPPED**
@@ -96,4 +96,12 @@ a journey if it adds a route, bundle-budget check, and a browser proof.
 - Key 'osyn:roulette' {version:1, done:{id:{band,at}}, burn:{day,used}, spins}; junk parses empty.
 - SW v19 precaches /roulette; practise hub card; 7 unit tests + 5-check RL journey (78/78 total).
 
-**Master list status: #11, #12, #13, #14, #15 ALL SHIPPED. Remaining: #9 centre dashboard v2 (Supabase-gated).**
+**Master list status: #1, #2, #3, #5–#8, #10–#15 are shipped; #4/#9 have local pilot editions. Remaining: production multi-device teacher/centre sync (#4/#9), Supabase-gated.**
+
+
+## Round log — centre pulse pilot (#4/#9)
+- `/progress` → opt-in **Share a class pulse** reads only the local ledger fold and emits `OP1.<base64url>.<fnv1a36>`: the current + prior 3 UTC weeks, practice minutes, rep counts, active days, aggregate band, random device pseudonym, and last-active UTC day. No name, transcript, topic, report ID, or exact session timestamp.
+- Consent is required each time. The learner is told this is readable (not encrypted), self-reported (not authenticated), and not uploaded automatically; history before ledger rollout may be absent.
+- `/centre` imports/pseudonym-deduplicates pulse codes on that browser, tracks active shared seats against an editable target, plots 4-week minutes/learner, suppresses class band averages below n=3, copies the last-complete-week digest, and exports aggregate-only CSV (no IDs/content).
+- Explicit scope: this is a local/manual pilot bridge, **not** a cloud roster. Data stays on the importing browser; Supabase credentials + real auth are still required for production multi-device sync. Never use these self-reported figures for billing or formal decisions.
+- SW v20 precaches `/centre`; 9 pure-core tests + 5 CP journey checks (83/83 total).

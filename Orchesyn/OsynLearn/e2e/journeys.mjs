@@ -4,6 +4,7 @@
  * are asserted as honest blocks (the app must SAY so), never faked.
  */
 import { chromium } from 'playwright';
+import { readFile } from 'node:fs/promises';
 
 const B = process.env.BASE ?? 'http://localhost:3000';
 let pass = 0;
@@ -821,6 +822,76 @@ const browser = await chromium.launch({
 
   // stays in the arena, report one tap away
   log('RL', 'roulette keeps you at the wheel with feedback linked', p.url().includes('/roulette') && /Full feedback/.test(t3));
+  await ctx.close();
+}
+
+/* ===================== CP privacy-first centre pulse ===================== */
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+  const p = await ctx.newPage();
+  await seedProfile(p);
+  await p.goto(B + '/progress', { waitUntil: 'load' });
+  await p.waitForTimeout(700);
+
+  // Seed the browser ledger with realistic event metadata, including a secret
+  // transcript sentinel which must never cross the sharing boundary.
+  await p.evaluate(async () => {
+    const db = await new Promise((resolve, reject) => {
+      const req = indexedDB.open('osyn-ledger', 1);
+      req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains('events')) req.result.createObjectStore('events', { keyPath: 'id' }); };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    const tx = db.transaction('events', 'readwrite');
+    const store = tx.objectStore('events');
+    const now = new Date();
+    for (let i = 0; i < 3; i++) {
+      const at = new Date(now.getTime() - i * 86_400_000).toISOString();
+      store.put({ id: `session.completed:cp-${i}`, type: 'session.completed', at, v: 1, payload: { minutes: 8 + i, band: 6 + i * 0.5, struggles: ['fluency'], transcript: 'PRIVATE_TRANSCRIPT_SENTINEL', title: 'private topic' } });
+    }
+    const mondayOffset = (now.getUTCDay() + 6) % 7;
+    const weekMonday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - mondayOffset));
+    const previousWeek = new Date(weekMonday.getTime() - 3 * 86_400_000 + 10 * 3_600_000).toISOString();
+    store.put({ id: 'session.completed:cp-old-week', type: 'session.completed', at: previousWeek, v: 1, payload: { minutes: 11, band: 6, transcript: 'PRIVATE_TRANSCRIPT_SENTINEL' } });
+    await new Promise((resolve, reject) => { tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); });
+    db.close();
+  });
+  await p.reload({ waitUntil: 'load' });
+  await p.waitForTimeout(900);
+  const create = p.getByRole('button', { name: 'Create my share code' });
+  const gated = await create.isDisabled();
+  await p.getByRole('checkbox', { name: /I agree to share these weekly aggregates/ }).check();
+  await create.click();
+  await p.waitForTimeout(300);
+  const code = await p.locator('textarea[aria-label="Class pulse code"]').inputValue();
+  const payload = code.split('.')[1] ? Buffer.from(code.split('.')[1], 'base64url').toString('utf8') : '';
+  log('CP', 'sharing requires explicit consent and builds an OP1 code', gated && code.startsWith('OP1.') && !payload.includes('PRIVATE_TRANSCRIPT_SENTINEL') && !payload.includes('private topic'));
+
+  await p.goto(B + '/centre', { waitUntil: 'load' });
+  await p.waitForTimeout(800);
+  await p.getByLabel("Paste a learner's class pulse code").fill(code);
+  await p.getByRole('button', { name: 'Import pulse' }).click();
+  await p.waitForTimeout(500);
+  let text = await p.evaluate(() => document.body.innerText);
+  log('CP', 'valid pulse imports as one pseudonymous seat; class band is min-N hidden', text.includes('LEARNERS SHARING') && text.includes('1/3 band reports — no class average') && text.includes('self-reported and not independently verified'));
+
+  await p.getByRole('button', { name: 'Copy weekly digest' }).click();
+  const digest = await p.locator('textarea[aria-label="Weekly class digest"]').inputValue();
+  log('CP', 'teacher digest is copy-ready, uses the last complete week, and flags small samples', /OsynLearn class pulse — week of/.test(digest) && /active learner/.test(digest) && /Band average withheld/.test(digest) && /not verified/.test(digest));
+
+  await p.getByLabel("Paste a learner's class pulse code").fill('OP1.bad.bad');
+  await p.getByRole('button', { name: 'Import pulse' }).click();
+  await p.waitForTimeout(250);
+  text = await p.evaluate(() => document.body.innerText);
+  log('CP', 'invalid code is rejected without changing the board', /invalid or incomplete/.test(text) && (await p.getByText('Learners sharing').count()) === 1 && /Learner L-/.test(text));
+
+  const [download] = await Promise.all([
+    p.waitForEvent('download'),
+    p.getByRole('button', { name: 'Download aggregate CSV' }).click(),
+  ]);
+  const csvPath = await download.path();
+  const csv = csvPath ? await readFile(csvPath, 'utf8') : '';
+  log('CP', 'CSV is downloadable and aggregate-only (no ids or content)', download.suggestedFilename().endsWith('.csv') && /week_start_utc/.test(csv) && !csv.includes('PRIVATE_TRANSCRIPT') && !csv.includes('p_012345'));
   await ctx.close();
 }
 

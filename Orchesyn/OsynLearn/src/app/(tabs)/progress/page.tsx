@@ -12,6 +12,7 @@ import { renderShareCard, shareCard } from '@/lib/share/card';
 import type { SrsCard } from '@/lib/scoring/srs';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui';
+import { SharePulseCard } from '@/components/centre/share-pulse';
 
 function readSrsDecks(): SrsCard[] {
   try {
@@ -106,6 +107,8 @@ export default function ProgressPage() {
       </div>
 
       <WeeklyCard />
+
+      <SharePulseCard />
 
       <Card className="p-4">
         <p className="text-xs font-extrabold uppercase tracking-widest text-muted">Progress = performance on unseen material</p>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { GraduationCap, UserPlus, ClipboardList } from 'lucide-react';
 import { Badge, Button, Card, SectionTitle, Spinner } from '@/components/ui';
 
@@ -204,6 +205,14 @@ export default function TeacherPage() {
       </Card>
 
       <WeeklyDigestCard />
+
+      <Link href="/centre" className="tap card lift flex items-center justify-between gap-3 p-4 hover:border-brand/50">
+        <span>
+          <span className="block text-sm font-extrabold text-ink">Centre pulse dashboard</span>
+          <span className="mt-0.5 block text-xs text-muted">Import privacy-first learner codes · seat activity · four-week trend · aggregate CSV</span>
+        </span>
+        <span className="shrink-0 text-xs font-extrabold text-brand">Open →</span>
+      </Link>
 
       <Card className="p-5">
         <SectionTitle title="Class progress" hint="server-authorised view of your org only" />
